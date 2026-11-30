@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!--
+  قالب الكاروسيل · زاهي ستوديو
+  عدّل كائن DATA تحت بس. لا تعدّل CSS إلا لو المستخدم طلب تصميم مختلف.
+  الخطوط في fonts/ جنب هذا الملف (رخصة OFL).
+-->
+<style>
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-800-normal.woff2);font-weight:800}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF}
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-500-normal.woff2);font-weight:500}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#555;font-family:Plex,sans-serif;display:flex;flex-direction:column;align-items:center;gap:40px;padding:40px}
+.slide{position:relative;overflow:hidden;width:var(--w);height:var(--h);background:var(--bg);color:var(--fg);flex:none}
+.slide::before{content:"";position:absolute;inset:0;background:var(--glow);pointer-events:none}
+.in{position:absolute;inset:var(--pad);display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:30px;font-weight:700;color:var(--muted)}
+.top .brand{display:flex;align-items:center;gap:14px}
+.top .dot{width:18px;height:18px;border-radius:50%;background:var(--accent)}
+.body{flex:1;display:flex;flex-direction:column;justify-content:center}
+.bot{display:flex;justify-content:space-between;align-items:center;font-size:28px;font-weight:700;color:var(--muted)}
+.dots{display:flex;gap:10px;direction:ltr}
+.dots i{width:14px;height:14px;border-radius:7px;background:var(--line)}
+.dots i.on{width:44px;background:var(--accent)}
+.swipe{display:flex;align-items:center;gap:12px;color:var(--accent)}
+h1,h2{font-family:Taj,Plex;font-weight:800;line-height:1.22;letter-spacing:0}
+h1{font-size:var(--h1)}
+h2{font-size:var(--h2)}
+p{font-size:var(--p);line-height:1.6;color:var(--soft)}
+.kicker{display:inline-block;align-self:flex-start;font-size:32px;font-weight:700;padding:12px 26px;border-radius:999px;background:var(--chip);color:var(--accent);margin-bottom:34px}
+mark{background:none;color:var(--accent)}
+b{color:var(--fg)}
+code{font-family:Plex;direction:ltr;unicode-bidi:isolate;display:inline-block;background:var(--chip);color:var(--accent);padding:2px 16px;border-radius:12px;font-size:.85em}
+.num{font-family:Taj;font-weight:800;font-size:150px;line-height:1;color:var(--accent);margin-bottom:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:32px;padding:38px 42px}
+.ex{margin-top:38px}
+.ex .lbl{font-size:26px;font-weight:700;color:var(--muted);margin-bottom:10px}
+.ex p{color:var(--fg);font-size:calc(var(--p) * .92)}
+.list{display:flex;flex-direction:column;gap:22px;margin-top:40px}
+.li{display:flex;gap:24px;align-items:flex-start;font-size:var(--p);line-height:1.5;font-weight:700}
+.li .n{flex:none;width:62px;height:62px;border-radius:50%;background:var(--accent);color:var(--onaccent);display:flex;align-items:center;justify-content:center;font-family:Taj;font-size:34px}
+.cmp{display:flex;flex-direction:column;gap:26px;margin-top:40px}
+.cmp .card{display:flex;gap:24px;align-items:flex-start}
+.cmp .lbl{font-size:28px;font-weight:700;margin-bottom:8px}
+.cmp p{color:var(--fg)}
+.bad{border-color:var(--bad)}.bad .lbl{color:var(--bad)}
+.good{border-color:var(--good)}.good .lbl{color:var(--good)}
+.ic{flex:none;width:58px;height:58px}
+.stat{font-family:Taj;font-weight:800;font-size:230px;line-height:1;color:var(--accent)}
+.quote{font-family:Taj;font-weight:800;font-size:var(--h2);line-height:1.35}
+.qm{font-family:Taj;font-size:200px;line-height:.6;color:var(--accent);height:110px}
+.cta{align-self:flex-start;margin-top:46px;background:var(--accent);color:var(--onaccent);font-weight:700;font-size:40px;padding:24px 44px;border-radius:999px}
+.handle{margin-top:26px;font-size:34px;font-weight:700;color:var(--muted);direction:ltr;align-self:flex-start}
+.center{text-align:center;align-items:center}
+.center .kicker,.center .cta,.center .handle{align-self:center}
+</style>
+</head>
+<body>
+<script>
+/* ================== عدّل هنا ================== */
+const DATA = {
+  size: "4:5",            // "4:5" (إنستقرام ولينكدإن 1080×1350) · "9:16" (تيك توك وستوري 1080×1920) · "1:1" (1080×1080)
+  theme: "dark",          // "dark" · "light" · "bold"   (أو colors تحت)
+  colors: {},             // اختياري: {accent:"#f5b301", bg:"#0d0f14", fg:"#f3f4f6"}
+  brand: "زاهي ستوديو",   // يظهر أعلى كل شريحة
+  handle: "@zahiskills",   // يظهر في الشريحة الأخيرة
+  slides: [
+    {type:"cover",  kicker:"سلسلة", title:"عنوان ==يوقف التمرير==", sub:"سطر يوضح وش بيستفيد"},
+    {type:"point",  title:"الفكرة الأولى", body:"شرح قصير", example:"مثال واقعي"},
+    {type:"list",   title:"عنوان القائمة", items:["عنصر","عنصر","عنصر"]},
+    {type:"compare",title:"قبل وبعد", bad:"الغلط", good:"الصح"},
+    {type:"stat",   value:"٣٥١", label:"وش يعني الرقم"},
+    {type:"quote",  text:"جملة تنحفظ", by:"المصدر"},
+    {type:"cta",    title:"خلاصة في سطر", action:"احفظ المنشور", sub:"اختياري"}
+  ]
+};
+/* ============================================== */
+
+const SIZES={"4:5":[1080,1350,90,{h1:96,h2:76,p:40}],"9:16":[1080,1920,96,{h1:104,h2:82,p:44}],"1:1":[1080,1080,80,{h1:84,h2:66,p:36}]};
+const THEMES={
+ dark:{bg:"#0d0f14",fg:"#f3f4f6",soft:"#cbd5e1",muted:"#8b93a3",accent:"#f5b301",onaccent:"#111",card:"#171b25",line:"#2a3142",chip:"rgba(245,179,1,.12)",good:"#34d399",bad:"#f87171",glow:"radial-gradient(900px 700px at 85% 0%,rgba(245,179,1,.10),transparent 60%)"},
+ light:{bg:"#faf7f2",fg:"#141414",soft:"#3f3f46",muted:"#7a7a85",accent:"#0f766e",onaccent:"#fff",card:"#ffffff",line:"#e5e1d8",chip:"rgba(15,118,110,.10)",good:"#15803d",bad:"#b91c1c",glow:"radial-gradient(900px 700px at 85% 0%,rgba(15,118,110,.07),transparent 60%)"},
+ bold:{bg:"#1d1aa8",fg:"#ffffff",soft:"#e0e0ff",muted:"#b8b6ff",accent:"#ffd23f",onaccent:"#111",card:"rgba(255,255,255,.08)",line:"rgba(255,255,255,.22)",chip:"rgba(255,210,63,.16)",good:"#7cf0b3",bad:"#ff8f8f",glow:"radial-gradient(900px 700px at 85% 0%,rgba(255,255,255,.14),transparent 60%)"}
+};
+const ICON={
+ good:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--good)"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ bad:'<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="var(--bad)"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+ arrow:'<svg width="34" height="34" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+const AR='٠١٢٣٤٥٦٧٨٩', ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+function md(s){ if(!s) return "";
+  s=String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  return s.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/==([^=]+)==/g,"<mark>$1</mark>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");
+}
+function body(s,i,n){
+  switch(s.type){
+   case "cover": return `${s.kicker?`<span class="kicker">${md(s.kicker)}</span>`:""}<h1>${md(s.title)}</h1>${s.sub?`<p style="margin-top:34px">${md(s.sub)}</p>`:""}`;
+   case "point": return `<div class="num">${ar(s.n ?? i)}</div><h2>${md(s.title)}</h2>${s.body?`<p style="margin-top:26px">${md(s.body)}</p>`:""}${s.example?`<div class="card ex"><div class="lbl">${md(s.exampleLabel||"مثال")}</div><p>${md(s.example)}</p></div>`:""}`;
+   case "list": return `<h2>${md(s.title)}</h2><div class="list">${(s.items||[]).map((t,k)=>`<div class="li"><span class="n">${ar(k+1)}</span><span>${md(t)}</span></div>`).join("")}</div>`;
+   case "compare": return `${s.n!=null?`<div class="num">${ar(s.n)}</div>`:""}<h2>${md(s.title)}</h2><div class="cmp"><div class="card bad">${ICON.bad}<div><div class="lbl">${md(s.badLabel||"الغلط")}</div><p>${md(s.bad)}</p></div></div><div class="card good">${ICON.good}<div><div class="lbl">${md(s.goodLabel||"الصح")}</div><p>${md(s.good)}</p></div></div></div>`;
+   case "stat": return `${s.kicker?`<span class="kicker">${md(s.kicker)}</span>`:""}<div class="stat">${md(s.value)}</div><h2 style="margin-top:30px">${md(s.label)}</h2>${s.sub?`<p style="margin-top:22px">${md(s.sub)}</p>`:""}`;
+   case "quote": return `<div class="qm">”</div><div class="quote">${md(s.text)}</div>${s.by?`<p style="margin-top:30px">${md(s.by)}</p>`:""}`;
+   case "cta": return `<h1>${md(s.title)}</h1>${s.sub?`<p style="margin-top:28px">${md(s.sub)}</p>`:""}${s.action?`<div class="cta">${md(s.action)}</div>`:""}<div class="handle">${md(DATA.handle||"")}</div>`;
+  }
+  return "";
+}
+(function(){
+  const [W,H,PAD,F]=SIZES[DATA.size]||SIZES["4:5"];
+  const th=Object.assign({},THEMES[DATA.theme]||THEMES.dark,DATA.colors||{});
+  const root=document.documentElement.style;
+  root.setProperty("--w",W+"px");root.setProperty("--h",H+"px");
+  // 9:16: keep text out of TikTok's bottom caption bar and right-side buttons
+  root.setProperty("--pad", DATA.size==="9:16" ? `150px 150px 330px ${PAD}px` : PAD+"px");
+  for(const k in F) root.setProperty("--"+k,F[k]+"px");
+  for(const k in th) root.setProperty("--"+k,th[k]);
+  const n=DATA.slides.length;
+  DATA.slides.forEach((s,i)=>{
+    const el=document.createElement("section");el.className="slide";el.dataset.i=i+1;
+    const last=i===n-1, center=s.type==="cta"||s.type==="stat"||s.align==="center";
+    el.innerHTML=`<div class="in">
+      <div class="top"><span class="brand"><span class="dot"></span>${md(DATA.brand||"")}</span><span>${ar(i+1)} / ${ar(n)}</span></div>
+      <div class="body${center?" center":""}">${body(s,i,n)}</div>
+      <div class="bot"><span class="dots">${Array.from({length:n},(_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</span>${last?"":`<span class="swipe">${s.swipe||"اسحب"} ${ICON.arrow}</span>`}</div>
+    </div>`;
+    document.body.appendChild(el);
+  });
+  document.body.dataset.ready="1";
+})();
+</script>
+</body>
+</html>
