@@ -1,0 +1,4 @@
+shapes.json, places.json : Natural Earth 50m/10m vectors (public domain) — naturalearthdata.com
+relief.jpg               : Natural Earth shaded relief via basemap-data (public domain), grayscale, 75N–60S
+elevation.png            : earth-topology.png from the three-globe package examples (MIT License, (c) 2019 Vasco Asturiano)
+fonts                    : Tajawal, IBM Plex Sans Arabic (SIL Open Font License, see ../fonts)
