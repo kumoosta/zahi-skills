@@ -1,0 +1,13 @@
+{
+  "size": "9:16",
+  "theme": "dark",
+  "vehicle": "plane",
+  "stops": [
+    {"name": "الرياض", "sub": "RUH", "lat": 24.7136, "lon": 46.6753},
+    {"name": "جدة", "sub": "JED", "lat": 21.4858, "lon": 39.1925}
+  ],
+  "title": "من الرياض إلى جدة",
+  "subtitle": "رحلة على تضاريس الجزيرة العربية",
+  "handle": "@zahiskills",
+  "show_distance": true
+}
