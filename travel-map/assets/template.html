@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- خريطة الرحلة · زاهي ستوديو. لا تعدّل هذا الملف يدويًا: travel_map.py يبني scene.html منه. -->
+<style>
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-800-normal.woff2);font-weight:800}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF}
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-500-normal.woff2);font-weight:500}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;font-family:Plex,sans-serif}
+#stage{position:relative;overflow:hidden}
+#cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#cam img{position:absolute;left:0;top:0;display:block}
+#cam svg{position:absolute;left:0;top:0;overflow:visible}
+.ns{vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round;stroke-linecap:round}
+#ui{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;width:0;height:0}
+.pin .dot{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%}
+.pin .ring{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:3px solid}
+.lab{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;transform-origin:50% 100%}
+.lab .n{font-family:Taj;font-weight:800;padding:10px 28px 12px;border-radius:999px;display:inline-block}
+.lab .s{display:block;font-family:Plex;font-weight:700;letter-spacing:2px;margin-top:6px}
+#plane{position:absolute;left:0;top:0;width:0;height:0}
+#plane svg{position:absolute;overflow:visible}
+#title{position:absolute;left:0;right:0;text-align:center;font-family:Taj;font-weight:800;line-height:1.25}
+#subtitle{position:absolute;left:0;right:0;text-align:center;font-family:Plex;font-weight:700}
+#dist{position:absolute;left:0;right:0;text-align:center}
+#dist span{display:inline-block;font-family:Taj;font-weight:800;padding:14px 40px 16px;border-radius:999px}
+#handle{position:absolute;left:0;right:0;text-align:center;font-family:Plex;font-weight:700;direction:ltr}
+#vig{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="cam">
+    <img id="base" src="base.jpg">
+    <img id="far" src="far.jpg">
+    <svg id="vec"></svg>
+  </div>
+  <div id="vig"></div>
+  <div id="ui">
+    <div id="pins"></div>
+    <div id="plane"></div>
+    <div id="title"></div>
+    <div id="subtitle"></div>
+    <div id="dist"><span></span></div>
+    <div id="handle"></div>
+  </div>
+</div>
+<script>
+const D = /*DATA*/null;
+const C = D.colors;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eout = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const num = n => { const s = Math.round(n).toLocaleString('en-US'); return D.arabicDigits ? s.replace(/\d/g, d => AR[d]).replace(/,/g, '٬') : s; };
+const S = D.S; // ui scale (1 at 1080 wide)
+
+// ---------- static setup ----------
+document.body.style.background = C.sea;
+const st = $('stage'); st.style.width = D.W + 'px'; st.style.height = D.H + 'px';
+$('cam').style.width = D.BW + 'px'; $('cam').style.height = D.BH + 'px';
+['base', 'far'].forEach(id => { $(id).style.width = D.BW + 'px'; $(id).style.height = D.BH + 'px'; });
+const vec = $('vec'); vec.setAttribute('width', D.BW); vec.setAttribute('height', D.BH); vec.setAttribute('viewBox', `0 0 ${D.BW} ${D.BH}`);
+const NS = 'http://www.w3.org/2000/svg';
+function P(d, stroke, w, extra = {}) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('class', 'ns'); p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', w * S); for (const k in extra) p.setAttribute(k, extra[k]); vec.appendChild(p); return p; }
+// trail: glow + line
+const trailW = (D.trail === 'dashed' ? 7 : 9) * S;
+const tGlow = P('', C.routeGlow, trailW * 3.2 / S);
+const tLine = P('', C.route, trailW / S, D.trail === 'dashed' ? { 'stroke-dasharray': `${22 * S} ${16 * S}` } : {});
+// pins + labels
+const pins = D.stops.map((s, i) => {
+  const el = document.createElement('div'); el.className = 'pin';
+  el.innerHTML = `<div class="ring" style="border-color:${C.route}"></div><div class="dot" style="background:${C.pin};box-shadow:0 0 0 ${7 * S}px ${C.pinHalo}"></div>`;
+  const lab = document.createElement('div'); lab.className = 'lab';
+  lab.innerHTML = `<span class="n" style="font-size:${46 * S}px;background:${C.labelBg};color:${C.labelFg};box-shadow:0 ${10 * S}px ${30 * S}px rgba(0,0,0,.35)">${s.name}</span>` + (s.sub ? `<span class="s" style="font-size:${26 * S}px;color:${C.labelSub}">${s.sub}</span>` : '');
+  $('pins').appendChild(el); $('pins').appendChild(lab);
+  el.querySelectorAll('div').forEach(d => { d.style.transform = `scale(${S})`; });
+  return { el, lab, ring: el.querySelector('.ring'), dot: el.querySelector('.dot') };
+});
+// vehicle icons (drawn pointing up / north)
+const ICON = {
+  plane: `<path d="M0,-46 C4,-46 6,-40 6,-30 L6,-10 L44,12 L44,20 L6,8 L6,28 L18,38 L18,44 L0,39 L-18,44 L-18,38 L-6,28 L-6,8 L-44,20 L-44,12 L-6,-10 L-6,-30 C-6,-40 -4,-46 0,-46 Z"/>`,
+  car: `<rect x="-20" y="-38" width="40" height="76" rx="14"/><rect x="-15" y="-22" width="30" height="16" rx="4" fill-opacity=".35" fill="#000"/><rect x="-15" y="12" width="30" height="12" rx="4" fill-opacity=".35" fill="#000"/>`,
+  ship: `<path d="M0,-48 C14,-30 18,-10 18,20 L18,40 L-18,40 L-18,20 C-18,-10 -14,-30 0,-48 Z"/><rect x="-9" y="-6" width="18" height="22" rx="3" fill-opacity=".35" fill="#000"/>`,
+  none: `<circle r="16"/>`
+};
+const ic = ICON[D.vehicle] || ICON.plane;
+$('plane').innerHTML = `<svg id="pShadow" width="1" height="1"><g fill="${C.shadow}">${ic}</g></svg><svg id="pBody" width="1" height="1"><g fill="${C.vehicle}" stroke="${C.vehicleStroke}" stroke-width="2.5">${ic}</g></svg>`;
+const pS = $('pShadow').firstChild, pB = $('pBody').firstChild;
+// text
+const T = $('title'), ST = $('subtitle'), DI = $('dist'), HD = $('handle');
+T.textContent = D.title || ''; ST.textContent = D.subtitle || ''; HD.textContent = D.handle || '';
+T.style.cssText += `top:${D.L.title}px;font-size:${78 * S}px;color:${C.text};text-shadow:0 ${4 * S}px ${24 * S}px rgba(0,0,0,.55)`;
+ST.style.cssText += `top:${D.L.title + 110 * S}px;font-size:${38 * S}px;color:${C.textSub};text-shadow:0 ${3 * S}px ${18 * S}px rgba(0,0,0,.6)`;
+DI.style.top = D.L.dist + 'px';
+const DS = DI.firstChild; DS.style.cssText += `font-size:${52 * S}px;background:${C.chipBg};color:${C.chipFg};box-shadow:0 ${12 * S}px ${34 * S}px rgba(0,0,0,.35)`;
+HD.style.cssText += `top:${D.L.handle}px;font-size:${30 * S}px;color:${C.textSub};opacity:.8`;
+$('vig').style.background = `radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, ${C.vignette} 100%)`;
+if (!D.showDistance) DI.style.display = 'none';
+
+// ---------- geometry helpers ----------
+function at(leg, f) { // point + tangent at fraction f of leg length
+  const L = leg.len * cl(f), c = leg.cum; let lo = 0, hi = c.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c[m] < L) lo = m; else hi = m; }
+  const a = leg.pts[lo], b = leg.pts[hi], seg = (c[hi] - c[lo]) || 1, u = (L - c[lo]) / seg;
+  return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, ang: Math.atan2(b[0] - a[0], -(b[1] - a[1])), i: lo };
+}
+function partial(leg, f) {
+  if (f <= 0) return '';
+  const p = at(leg, f); let d = 'M' + leg.pts[0][0] + ',' + leg.pts[0][1];
+  for (let k = 1; k <= p.i; k++) d += 'L' + leg.pts[k][0] + ',' + leg.pts[k][1];
+  return d + 'L' + p.x.toFixed(1) + ',' + p.y.toFixed(1);
+}
+const lerp = (a, b, u) => a + (b - a) * u;
+const lw = (a, b, u) => Math.exp(lerp(Math.log(a), Math.log(b), u));
+
+// ---------- state at time t ----------
+function state(t) {
+  const TL = D.T, legs = D.legs, n = legs.length;
+  let cam, veh = null, legF = legs.map(() => 0), km = 0, arrived = 0;
+  const s0 = D.stops[0];
+  if (t < TL.intro) {
+    const u = eout(t / TL.intro);
+    cam = { x: s0.x, y: s0.y, w: lw(D.wmin * 1.35, D.wmin, u) };
+    veh = { x: s0.x, y: s0.y, ang: legs[0].ang0, alt: 0, vis: ss(t / .35) };
+  } else {
+    let done = false;
+    for (let i = 0; i < n; i++) {
+      const L = legs[i];
+      if (t < L.t0) { // holding at stop i before leg i
+        const s = D.stops[i]; cam = { x: s.x, y: s.y, w: D.wmin }; veh = { x: s.x, y: s.y, ang: L.ang0, alt: 0, vis: 1 }; done = true; break;
+      }
+      if (t < L.t1) {
+        const u = (t - L.t0) / (L.t1 - L.t0), f = eio(u); for (let k = 0; k < i; k++) legF[k] = 1; legF[i] = f;
+        const p = at(L, f);
+        const bump = Math.log(L.wpeak / D.wmin) * Math.sin(Math.PI * ss(u));
+        // camera leads the vehicle slightly toward the leg midpoint while zoomed out
+        const mix = 0.55 * Math.sin(Math.PI * u);
+        cam = { x: lerp(p.x, L.mid[0], mix), y: lerp(p.y, L.mid[1], mix), w: D.wmin * Math.exp(bump) };
+        const alt = D.vehicle === 'plane' ? cl(Math.sin(Math.PI * f) * 1.8) : 0;
+        veh = { x: p.x, y: p.y, ang: p.ang, alt, vis: 1 };
+        km = L.kmBefore + L.km * f; arrived = i; done = true; break;
+      }
+      legF[i] = 1; km = L.kmBefore + L.km; arrived = i + 1;
+    }
+    if (!done) { // after last leg: arrival hold, then overview
+      const sN = D.stops[n], Lz = legs[n - 1];
+      const vIcon = { x: sN.x, y: sN.y, ang: Lz.ang1, alt: 0, vis: 1 - ss((t - Lz.t1 - .25) / .5) };
+      if (t < TL.ov0) { cam = { x: sN.x, y: sN.y, w: D.wmin * lerp(1, .92, eout((t - Lz.t1) / (TL.ov0 - Lz.t1))) }; }
+      else {
+        const u = eio((t - TL.ov0) / TL.ov);
+        const O = D.overview;
+        cam = { x: lerp(sN.x, O.x, u), y: lerp(sN.y, O.y, u), w: lw(D.wmin * .92, O.w, u) };
+      }
+      veh = vIcon;
+    }
+  }
+  return { cam, veh, legF, km, arrived };
+}
+
+// ---------- render ----------
+window.render = function (t) {
+  const s = state(t), c = s.cam, k = D.W / c.w;
+  const tx = D.W / 2 - c.x * k, ty = D.H / 2 - c.y * k;
+  $('cam').style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+  // crossfade the two raster layers so lines keep a steady on-screen weight
+  $('far').style.opacity = ss(Math.log(c.w / D.W) / Math.log(D.overview.w / D.W));
+  const scr = (x, y) => [tx + x * k, ty + y * k];
+  // trail
+  let d = ''; D.legs.forEach((L, i) => { if (s.legF[i] > 0) d += partial(L, s.legF[i]); });
+  tGlow.setAttribute('d', d); tLine.setAttribute('d', d);
+  // pins + labels
+  D.stops.forEach((st, i) => {
+    const show = st.tShow, a = cl((t - show) / .45), pr = pins[i];
+    const [x, y] = scr(st.x, st.y);
+    pr.el.style.left = x + 'px'; pr.el.style.top = y + 'px';
+    pr.el.style.opacity = a;
+    pr.dot.style.transform = `scale(${S * back(a)})`;
+    const pulse = cl((t - show) / 1.2); pr.ring.style.transform = `scale(${S * (1 + 2.2 * eout(pulse))})`; pr.ring.style.opacity = 1 - pulse;
+    const la = cl((t - show - .15) / .45);
+    const lb = pr.lab, w = lb.offsetWidth, h = lb.offsetHeight;
+    lb.style.left = (x - w / 2) + 'px'; lb.style.top = (y - h - 34 * S) + 'px';
+    lb.style.opacity = la; lb.style.transform = `translateY(${(1 - eout(la)) * 18 * S}px) scale(${.85 + .15 * back(la)})`;
+  });
+  // vehicle
+  const v = s.veh, base = D.vehicle === 'none' ? .9 : 1.25;
+  const sc = S * base * (0.62 + 0.38 * v.alt), [vx, vy] = scr(v.x, v.y);
+  const deg = v.ang * 180 / Math.PI;
+  $('plane').style.left = vx + 'px'; $('plane').style.top = vy + 'px'; $('plane').style.opacity = v.vis;
+  pB.setAttribute('transform', `rotate(${deg}) scale(${sc})`);
+  const off = 34 * S * v.alt;
+  pS.setAttribute('transform', `translate(${off * .7},${off}) rotate(${deg}) scale(${sc * (1 - .15 * v.alt)})`);
+  pS.style.opacity = .55 - .25 * v.alt;
+  // text
+  const tA = cl((t - D.T.ov0 - .2) / .6), tA0 = D.titleFromStart ? cl(t / .6) * (1 - cl((t - D.T.intro) / .4)) : 0;
+  const ta = Math.max(tA, tA0);
+  T.style.opacity = ta; T.style.transform = `translateY(${(1 - eout(ta)) * 30 * S}px)`;
+  ST.style.opacity = ta;
+  HD.style.opacity = .8 * cl((t - D.T.ov0 - .5) / .6);
+  const dA = cl((t - D.legs[0].t0 + .1) / .4);
+  DI.style.opacity = dA;
+  DS.textContent = num(s.km) + ' ' + D.unit;
+};
+document.fonts.ready.then(() => { window.render(0); document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>
