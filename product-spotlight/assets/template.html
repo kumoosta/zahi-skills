@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- إعلان منتج من صورة · زاهي ستوديو. لا تعدّل هذا الملف يدويًا: product_ad.py يبني scene.html منه. -->
+<style>
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-800-normal.woff2);font-weight:800}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF}
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-500-normal.woff2);font-weight:500}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;font-family:Plex,sans-serif}
+#stage{position:relative;overflow:hidden}
+.abs{position:absolute}
+#world{position:absolute;left:0;top:0;transform-origin:0 0}
+#prod{position:absolute;left:0;top:0;transform-style:preserve-3d}
+#prod img{position:absolute;left:0;top:0;display:block}
+#sheen{position:absolute;left:0;top:0;mix-blend-mode:screen;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.txt{position:absolute;left:0;right:0;text-align:center}
+.w{display:inline-block;white-space:pre}
+.card{position:absolute;left:0;top:0;display:flex;align-items:center;white-space:nowrap}
+.card img{display:block}
+.digit{display:inline-block;text-align:center}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg" class="abs" style="inset:0"></div>
+  <div id="pattern" class="abs" style="inset:0;overflow:hidden"></div>
+  <div id="rays" class="abs" style="inset:0"></div>
+  <canvas id="dust" class="abs" style="left:0;top:0"></canvas>
+  <div id="world">
+    <div id="podium" class="abs"></div>
+    <div id="shadow" class="abs"></div>
+    <div id="prod"></div>
+  </div>
+  <svg id="lines" class="abs" style="left:0;top:0;overflow:visible"></svg>
+  <div id="cards"></div>
+  <div id="hook" class="txt"></div>
+  <div id="badge" class="abs"></div>
+  <div id="brand" class="txt"></div>
+  <div id="tag" class="txt"></div>
+  <div id="price" class="abs"></div>
+  <div id="offer" class="txt"></div>
+  <div id="cta" class="txt"></div>
+  <div id="link" class="txt"></div>
+</div>
+<script>
+const D = /*DATA*/null;
+const C = D.colors, S = D.S, W = D.W, H = D.H, L = D.L, T = D.T;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eout = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, u) => a + (b - a) * u;
+const win = (t, a, b, i = .35, o = .35) => ss((t - a) / i) * (1 - ss((t - b + o) / o));
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const dg = s => D.arabicDigits ? String(s).replace(/\d/g, d => AR[d]) : String(s);
+const money = n => { const s = Math.round(n).toLocaleString('en-US'); return dg(s).replace(/,/g, D.arabicDigits ? '٬' : ','); };
+const icon = (f, sz) => f ? `<img src="icons/${f}.svg" style="width:${sz}px;height:${sz}px">` : '';
+
+$('stage').style.width = W + 'px'; $('stage').style.height = H + 'px';
+document.body.style.background = C.bg2;
+$('bg').style.background = `radial-gradient(ellipse at ${L.prodX / W * 100}% ${L.prodY / H * 100 - 8}%, ${C.bg1} 0%, ${C.bg2} 70%)`;
+
+// ---------- background pattern (bold theme: brand name repeated) / rays / dust
+if (D.theme === 'bold') {
+  const P = $('pattern');
+  for (let r = 0; r < 9; r++) {
+    const d = document.createElement('div');
+    d.className = 'abs'; d.style.cssText = `left:-20%;top:${r * H / 8 - 40 * S}px;white-space:nowrap;font-family:Taj;font-weight:800;font-size:${150 * S}px;color:transparent;-webkit-text-stroke:${2 * S}px ${C.patternStroke};opacity:.55`;
+    d.textContent = (D.brand || D.hookPlain + ' ').repeat(8); d.dataset.dir = r % 2 ? 1 : -1; P.appendChild(d);
+  }
+}
+if (D.theme === 'luxury') {
+  $('rays').style.background = `conic-gradient(from 180deg at ${L.prodX / W * 100}% -10%, transparent 0deg, ${C.ray} 8deg, transparent 16deg, transparent 22deg, ${C.ray} 28deg, transparent 34deg, transparent 330deg)`;
+  $('rays').style.mixBlendMode = 'screen';
+}
+const dc = $('dust'); dc.width = W; dc.height = H; const dx = dc.getContext('2d');
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const DUST = Array.from({ length: D.theme === 'bold' ? 0 : 70 }, () => ({ x: rnd() * W, y: rnd() * H, r: (rnd() * 3 + 1) * S, v: (rnd() * 18 + 8) * S, p: rnd() * 6 }));
+
+// ---------- product
+const P = $('prod'), PW = D.prod.w, PH = D.prod.h;
+P.style.width = PW + 'px'; P.style.height = PH + 'px';
+const IMGS = D.prod.images.map((src, i) => { const im = document.createElement('img'); im.src = src; im.style.width = PW + 'px'; im.style.height = PH + 'px'; im.style.objectFit = 'contain'; im.style.opacity = i ? 0 : 1; P.appendChild(im); return im; });
+const sh = document.createElement('div'); sh.id = 'sheen'; sh.style.width = PW + 'px'; sh.style.height = PH + 'px';
+sh.style.webkitMaskImage = sh.style.maskImage = `url(${D.prod.images[0]})`; P.appendChild(sh);
+const shd = $('shadow'), pod = $('podium');
+const sw = PW * .9, shy = D.prod.bottom;
+shd.style.cssText += `left:${(PW - sw) / 2}px;top:${shy - PW * .06}px;width:${sw}px;height:${PW * .12}px;border-radius:50%;background:radial-gradient(closest-side, rgba(0,0,0,${C.shadow}), rgba(0,0,0,0));filter:blur(${PW * .02}px)`;
+const pw = PW * 1.25;
+pod.style.cssText += `left:${(PW - pw) / 2}px;top:${shy - pw * .09}px;width:${pw}px;height:${pw * .24}px;border-radius:50%;background:${C.podium};box-shadow:0 ${pw * .02}px 0 ${C.podiumRim}, 0 ${pw * .05}px ${pw * .08}px rgba(0,0,0,.35)`;
+if (!D.podium) pod.style.display = 'none';
+
+// ---------- text blocks
+const hk = $('hook');
+hk.style.cssText += `top:${L.hookY}px;padding:0 ${60 * S}px;font-family:Taj;font-weight:800;font-size:${L.hookSize}px;line-height:1.25;color:${C.text}`;
+if (L.side) { hk.style.left = L.textX0 + 'px'; hk.style.right = (W - L.textX1) + 'px'; }
+hk.innerHTML = D.hook.map(w => `<span class="w" style="${w.hi ? `color:${C.accent}` : ''}">${w.t}</span>`).join(' ');
+const HW = [...hk.querySelectorAll('.w')];
+const bd = $('badge');
+if (D.badge) {
+  bd.textContent = D.badge;
+  bd.style.cssText += `left:${L.badgeX}px;top:${L.badgeY}px;font-family:Taj;font-weight:800;font-size:${44 * S}px;padding:${14 * S}px ${30 * S}px ${18 * S}px;border-radius:${18 * S}px;background:${C.accent};color:${C.accentFg};box-shadow:0 ${10 * S}px ${30 * S}px rgba(0,0,0,.3)`;
+}
+const br = $('brand'), tg = $('tag');
+br.style.cssText += `top:${L.brandY}px;font-family:Taj;font-weight:800;font-size:${L.brandSize}px;color:${C.text};letter-spacing:${2 * S}px`;
+tg.style.cssText += `top:${L.brandY + L.brandSize * 1.25}px;font-family:Plex;font-weight:700;font-size:${38 * S}px;color:${C.textSub}`;
+if (L.side) for (const e of [br, tg]) { e.style.left = L.textX0 + 'px'; e.style.right = (W - L.textX1) + 'px'; }
+br.textContent = D.brand || ''; tg.textContent = D.tagline || '';
+
+// ---------- feature cards
+const CARDS = D.features.map((f, i) => {
+  const c = document.createElement('div'); c.className = 'card';
+  c.style.cssText += `gap:${16 * S}px;padding:${18 * S}px ${30 * S}px ${20 * S}px;border-radius:${26 * S}px;background:${C.card};color:${C.cardFg};font-family:Taj;font-weight:800;font-size:${L.cardSize}px;box-shadow:0 ${14 * S}px ${40 * S}px rgba(0,0,0,.35);border:${2 * S}px solid ${C.cardBorder}`;
+  c.innerHTML = icon(f.icon, L.cardSize * 1.25) + `<div><div>${f.text}</div>${f.sub ? `<div style="font-family:Plex;font-weight:700;font-size:${L.cardSize * .58}px;color:${C.cardSub};margin-top:${4 * S}px">${f.sub}</div>` : ''}</div>`;
+  $('cards').appendChild(c); return c;
+});
+const SV = $('lines'); SV.setAttribute('width', W); SV.setAttribute('height', H);
+const NS = 'http://www.w3.org/2000/svg';
+const LN = D.features.map(() => {
+  const g = document.createElementNS(NS, 'g');
+  g.innerHTML = `<circle r="${26 * S}" fill="none" stroke="${C.accent}" stroke-width="${3 * S}"/><circle r="${11 * S}" fill="${C.accent}"/><path fill="none" stroke="${C.accent}" stroke-width="${4 * S}" stroke-linecap="round"/>`;
+  SV.appendChild(g); return g;
+});
+
+// ---------- price / offer / cta
+const PR = $('price');
+PR.style.cssText += `left:0;right:0;top:${L.priceY}px;text-align:center`;
+if (L.side) { PR.style.left = L.textX0 + 'px'; PR.style.right = (W - L.textX1) + 'px'; }
+const pv = D.price;
+PR.innerHTML = pv ? `
+  ${pv.was ? `<div id="was" style="display:inline-block;position:relative;font-family:Taj;font-weight:500;font-size:${L.wasSize}px;color:${C.textSub}">${money(pv.was)} ${pv.currency}<div id="strike" style="position:absolute;left:-4%;top:52%;height:${5 * S}px;background:${C.strike};border-radius:9px;transform:rotate(-8deg)"></div></div>` : ''}
+  <div style="margin-top:${6 * S}px"><span id="now" style="font-family:Taj;font-weight:800;font-size:${L.nowSize}px;color:${C.text}"></span> <span style="font-family:Taj;font-weight:800;font-size:${L.nowSize * .42}px;color:${C.accent}">${pv.currency}</span></div>
+  ${pv.note ? `<div style="font-family:Plex;font-weight:700;font-size:${30 * S}px;color:${C.textSub};margin-top:${4 * S}px">${pv.note}</div>` : ''}` : '';
+const OFF = document.createElement('div'); OFF.className = 'abs';
+if (pv && pv.off) {
+  OFF.textContent = pv.offText;
+  OFF.style.cssText += `white-space:nowrap;font-family:Taj;font-weight:800;font-size:${50 * S}px;padding:${16 * S}px ${30 * S}px ${20 * S}px;border-radius:${22 * S}px;background:${C.strike};color:#fff;box-shadow:0 ${12 * S}px ${30 * S}px rgba(0,0,0,.35)`;
+  $('stage').appendChild(OFF);
+}
+const OF = $('offer');
+OF.style.cssText += `top:${L.offerY}px;font-family:Taj;font-weight:800;color:${C.text}`;
+if (L.side) { OF.style.left = L.textX0 + 'px'; OF.style.right = (W - L.textX1) + 'px'; }
+const off = D.offer;
+if (off) {
+  OF.innerHTML = `<div style="font-size:${40 * S}px;color:${C.textSub};font-family:Plex;font-weight:700">${off.text || ''}</div>` +
+    (off.hours != null ? `<div id="timer" style="direction:ltr;margin-top:${12 * S}px;display:inline-flex;gap:${12 * S}px"></div>` : '') +
+    (D.code ? `<div style="margin-top:${22 * S}px"><span style="display:inline-block;font-size:${40 * S}px;padding:${10 * S}px ${30 * S}px ${14 * S}px;border:${4 * S}px dashed ${C.accent};border-radius:${18 * S}px;color:${C.text}">كود الخصم: <span style="color:${C.accent};direction:ltr;display:inline-block">${D.code}</span></span></div>` : '');
+}
+const TM = $('timer');
+const cell = v => `<span style="display:inline-block;min-width:${96 * S}px;padding:${10 * S}px ${12 * S}px ${14 * S}px;border-radius:${18 * S}px;background:${C.card};color:${C.cardFg};font-size:${72 * S}px;font-family:Taj;font-weight:800;border:${2 * S}px solid ${C.cardBorder}">${v}</span>`;
+const sep = `<span style="font-size:${64 * S}px;color:${C.accent};align-self:center">:</span>`;
+const CT = $('cta');
+CT.style.cssText += `top:${L.ctaY}px`;
+if (L.side) { CT.style.left = L.textX0 + 'px'; CT.style.right = (W - L.textX1) + 'px'; }
+CT.innerHTML = D.cta ? `<span style="display:inline-block;font-family:Taj;font-weight:800;font-size:${L.ctaSize}px;padding:${20 * S}px ${64 * S}px ${26 * S}px;border-radius:999px;background:${C.accent};color:${C.accentFg};box-shadow:0 ${16 * S}px ${50 * S}px ${C.glow}">${D.cta}</span>` : '';
+const LK = $('link');
+LK.style.cssText += `top:${L.ctaY + L.ctaSize * 2.3}px;font-family:Plex;font-weight:700;font-size:${38 * S}px;color:${C.textSub};direction:ltr`;
+if (L.side) { LK.style.left = L.textX0 + 'px'; LK.style.right = (W - L.textX1) + 'px'; }
+LK.textContent = D.link || '';
+
+// ---------- camera
+function camAt(t) {
+  const K = D.cam;
+  if (t <= K[0].t) return K[0];
+  for (let i = 1; i < K.length; i++) {
+    const a = K[i - 1], b = K[i];
+    if (t <= b.t) { const u = (b.e === 'back' ? back : eio)((t - a.t) / Math.max(1e-6, b.t - a.t)); return { fx: lerp(a.fx, b.fx, u), fy: lerp(a.fy, b.fy, u), x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u), s: lerp(a.s, b.s, u) }; }
+  }
+  return K[K.length - 1];
+}
+const toScreen = (c, px, py) => [c.fx + (px - c.x) * c.s, c.fy + (py - c.y) * c.s];
+
+window.render = function (t) {
+  const c = camAt(t);
+  const fl = Math.sin(t * 1.6) * 10 * S / c.s * (1 - 0.8 * win(t, T.feat0, T.feat1, .4, .4));   // gentle float
+  $('world').style.transform = `translate(${c.fx - c.x * c.s}px,${c.fy - c.y * c.s}px) scale(${c.s})`;
+  const tilt = D.tilt * Math.sin((t - T.hero0) * 1.3) * win(t, T.hero0, T.hero1, .5, .5);
+  P.style.transform = `translateY(${fl}px) perspective(${PW * 3}px) rotateY(${tilt}deg)`;
+  shd.style.transform = `scale(${1 - fl / (PW * .5)})`;
+  // angle flips (extra photos): squeeze to swap image
+  let flip = 1;
+  D.flips.forEach((f, k) => { const u = (t - f) / .5; if (u > 0 && u < 1) flip = Math.abs(Math.cos(u * Math.PI)); });
+  let cur = 0; D.flips.forEach((f, k) => { if (t >= f + .25) cur = k + 1; });
+  if (t >= T.back) cur = 0;
+  const ub = (t - T.back) / .5; if (D.flips.length && ub > 0 && ub < 1) flip = Math.abs(Math.cos(ub * Math.PI));
+  IMGS.forEach((im, i) => im.style.opacity = i === cur ? 1 : 0);
+  P.style.transform += ` scaleX(${Math.max(.02, flip)})`;
+  // sheen sweeps
+  const sweeps = D.sweeps.map(a => (t - a) / .9).filter(u => u > 0 && u < 1);
+  const sp = sweeps.length ? sweeps[0] : -1;
+  sh.style.background = sp >= 0 ? `linear-gradient(105deg, transparent ${sp * 140 - 40}%, rgba(255,255,255,.55) ${sp * 140 - 25}%, transparent ${sp * 140 - 10}%)` : 'none';
+  // background motion
+  $('bg').style.transform = `scale(${1.05 + .03 * Math.sin(t * .4)})`;
+  document.querySelectorAll('#pattern > div').forEach((d, i) => d.style.transform = `translateX(${d.dataset.dir * ((t * 60 * S) % (W * .5))}px)`);
+  $('rays').style.opacity = .55 + .25 * Math.sin(t * 1.1);
+  $('rays').style.transform = `rotate(${Math.sin(t * .3) * 4}deg)`;
+  dx.clearRect(0, 0, W, H);
+  DUST.forEach(p => { const y = ((p.y - t * p.v) % H + H) % H; const a = .25 + .35 * Math.sin(t * 2 + p.p); dx.fillStyle = C.dust.replace('A', a.toFixed(2)); dx.beginPath(); dx.arc(p.x + Math.sin(t + p.p) * 8 * S, y, p.r, 0, 7); dx.fill(); });
+  // hook words
+  const ho = 1 - ss((t - T.hook1 + .35) / .35);
+  HW.forEach((w, i) => { const a = T.hookWords[i]; const u = cl((t - a) / .35); w.style.opacity = u * ho; w.style.transform = `translateY(${(1 - eout(u)) * 40 * S}px) scale(${.85 + .15 * back(u)})`; });
+  if (D.badge) { const u = cl((t - T.badge) / .45); bd.style.opacity = u * (1 - ss((t - T.hero1 + .3) / .3)); bd.style.transform = `rotate(${lerp(-25, -8, back(u))}deg) scale(${back(u)})`; }
+  // brand
+  const ba = win(t, T.hero0, T.hero1, .4, .4);
+  br.style.opacity = ba; br.style.transform = `translateY(${(1 - eout(ss((t - T.hero0) / .5))) * 30 * S}px)`;
+  tg.style.opacity = win(t, T.hero0 + .3, T.hero1, .4, .4);
+  // features
+  D.features.forEach((f, i) => {
+    const a = win(t, f.t0, f.t1, .25, .2);
+    const card = CARDS[i], g = LN[i];
+    card.style.opacity = a; g.style.opacity = a;
+    if (a <= 0) return;
+    const [ax, ay] = toScreen(c, f.x, f.y + fl);
+    const cw = card.offsetWidth, chh = card.offsetHeight;
+    const side = f.side;   // -1 card on the left, 1 on the right
+    let cx = side < 0 ? L.margin : W - L.margin - cw;
+    let cy = cl(ay - chh / 2 + f.dy * S, L.safeTop, H - L.safeBot - chh);
+    const slide = (1 - eout(cl((t - f.t0) / .4))) * 60 * S * side;
+    card.style.transform = `translate(${cx + slide}px,${cy}px)`;
+    const ex = side < 0 ? cx + cw : cx, ey = cy + chh / 2;
+    const draw = eout(cl((t - f.t0) / .35));
+    const mx = lerp(ax, ex, .5);
+    const ptsX = [ax, mx, ex], ptsY = [ay, ey, ey];
+    const path = g.querySelector('path');
+    path.setAttribute('d', `M${ax},${ay} L${mx},${ey} L${ex},${ey}`);
+    const len = Math.hypot(mx - ax, ey - ay) + Math.abs(ex - mx);
+    path.style.strokeDasharray = len; path.style.strokeDashoffset = len * (1 - draw);
+    const [ring, dot] = g.querySelectorAll('circle');
+    for (const e of [ring, dot]) { e.setAttribute('cx', ax); e.setAttribute('cy', ay); }
+    ring.setAttribute('r', (18 + 12 * ((t * 1.4) % 1)) * S); ring.style.opacity = 1 - ((t * 1.4) % 1);
+  });
+  // price
+  if (pv) {
+    const pa = win(t, T.price0 + .55, T.offer0 + (L.priceStays ? 99 : 0), .4, .35);
+    PR.style.opacity = pa;
+    const nu = eout(cl((t - T.price0 - 1.1) / 1.0));
+    const start = pv.was || pv.now * 1.25;
+    $('now').textContent = money(lerp(start, pv.now, nu));
+    const st = $('strike'); if (st) st.style.width = (108 * eout(cl((t - T.price0 - .8) / .4))) + '%';
+    PR.style.transform = `scale(${.9 + .1 * back(cl((t - T.price0 - .55) / .45))})`;
+    if (pv.off) {
+      const u = cl((t - T.price0 - 2.0) / .4);
+      OFF.style.opacity = u * (1 - ss((t - T.end + .2) / .2));
+      const [ox, oy] = L.offPos;
+      OFF.style.left = ox + 'px'; OFF.style.top = oy + 'px';
+      OFF.style.transform = `translate(-50%,-50%) rotate(${lerp(30, -10, eout(u))}deg) scale(${lerp(2.2, 1, eout(u))})`;
+    }
+  }
+  // offer + timer + cta
+  if (off) {
+    OF.style.opacity = win(t, T.offer0, 999, .4, .3);
+    OF.style.transform = `translateY(${(1 - eout(cl((t - T.offer0) / .5))) * 40 * S}px)`;
+    if (TM) {
+      const left = Math.max(0, off.hours * 3600 - Math.floor(Math.max(0, t - T.offer0)));
+      const hh = String(Math.floor(left / 3600)).padStart(2, '0'), mm = String(Math.floor(left / 60) % 60).padStart(2, '0'), s2 = String(left % 60).padStart(2, '0');
+      TM.innerHTML = [hh, mm, s2].map(v => cell(dg(v))).join(sep);
+    }
+  }
+  const ca = cl((t - T.cta) / .45);
+  CT.style.opacity = ca; CT.style.transform = `scale(${(.7 + .3 * back(ca)) * (1 + .035 * Math.sin(Math.max(0, t - T.cta - .6) * 6))})`;
+  LK.style.opacity = cl((t - T.cta - .3) / .4);
+};
+Promise.all([document.fonts.ready, ...IMGS.map(i => i.decode().catch(() => 0))]).then(() => { window.render(0); document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>
