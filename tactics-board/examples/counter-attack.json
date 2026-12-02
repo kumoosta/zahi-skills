@@ -1,0 +1,33 @@
+{
+ "size": "9:16", "theme": "grass",
+ "title": "هجمة مرتدة في ٤ لمسات", "subtitle": "من الاستخلاص للهدف",
+ "outro_title": "٤ لمسات… وهدف",
+ "teams": {"home": {"color": "#f5c518", "edge": "#1e3a8a", "text": "#1e3a8a"}, "away": {"color": "#1d4ed8", "edge": "#ffffff", "text": "#ffffff"}},
+ "players": [
+  {"id":"h1","team":"home","num":1,"pos":[5,34]},
+  {"id":"h4","team":"home","num":4,"pos":[30,22]},
+  {"id":"h5","team":"home","num":5,"pos":[30,46]},
+  {"id":"h8","team":"home","num":8,"name":"الوسط","pos":[44,36]},
+  {"id":"h10","team":"home","num":10,"name":"صانع اللعب","pos":[55,24]},
+  {"id":"h7","team":"home","num":7,"name":"الجناح","pos":[62,58]},
+  {"id":"h9","team":"home","num":9,"name":"المهاجم","pos":[64,36]},
+  {"id":"a1","team":"away","num":1,"pos":[102,34]},
+  {"id":"a2","team":"away","num":2,"pos":[80,10]},
+  {"id":"a4","team":"away","num":4,"pos":[83,27]},
+  {"id":"a5","team":"away","num":5,"pos":[83,41]},
+  {"id":"a3","team":"away","num":3,"pos":[79,57]},
+  {"id":"a6","team":"away","num":6,"pos":[60,44]},
+  {"id":"a8","team":"away","num":8,"pos":[58,30]}
+ ],
+ "ball": "h8",
+ "events": [
+  {"type":"pass","to":"h10","caption":"استخلاص… وتمريرة سريعة"},
+  {"type":"dribble","player":"h10","to":[72,26],"caption":"انطلاقة في العمق",
+   "also":[{"player":"h9","to":[80,37]},{"player":"h7","to":[82,60]},{"player":"a8","to":[70,30],"arrow":false},{"player":"a6","to":[72,42],"arrow":false}]},
+  {"type":"pass","to":"h7","to_pos":[90,60],"caption":"بينية للجناح في المساحة",
+   "also":[{"player":"h9","to":[90,38]},{"player":"a3","to":[86,55],"arrow":false},{"player":"a5","to":[90,40],"arrow":false}]},
+  {"type":"pass","to":"h9","to_pos":[96,35],"air":true,"caption":"عرضية على القائم البعيد",
+   "also":[{"player":"a4","to":[95,30],"arrow":false},{"player":"a1","to":[103,36],"arrow":false}]},
+  {"type":"shot","target":[105,31.6],"result":"goal","caption":"رأسية في الزاوية"}
+ ]
+}

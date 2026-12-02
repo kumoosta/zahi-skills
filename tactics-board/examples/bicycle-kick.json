@@ -1,0 +1,45 @@
+{
+ "size":"9:16","theme":"grass",
+ "title":"مقصية رونالدو في الخليج","subtitle":"إعادة رسم تقريبية على السبورة",
+ "outro_title":"الهدف ٩٥٤ في مسيرته","outro_sub":"وتوّج هدف موسم ٢٠٢٥–٢٦",
+ "goal_text":"مقصية!",
+ "intro":4.2,"until":30.1,
+ "teams":{"home":{"color":"#f5c518","edge":"#1e3a8a","text":"#1e3a8a","run":"#fde68a"},
+          "away":{"color":"#f8fafc","edge":"#166534","text":"#166534","run":"#bbf7d0"}},
+ "players":[
+  {"id":"ali","team":"home","name":"علي الحسن","pos":[68,44]},
+  {"id":"bou","team":"home","name":"نواف بوشل","pos":[72,62]},
+  {"id":"cr7","team":"home","num":7,"name":"رونالدو","pos":[84,37]},
+  {"id":"n9","team":"home","pos":[86,24]},
+  {"id":"n10","team":"home","pos":[80,48]},
+  {"id":"n6","team":"home","pos":[60,30]},
+  {"id":"gk","team":"away","num":1,"pos":[102.5,34]},
+  {"id":"d1","team":"away","pos":[93,24]},
+  {"id":"d2","team":"away","pos":[93,31]},
+  {"id":"d3","team":"away","pos":[93,40]},
+  {"id":"d4","team":"away","pos":[88,55]},
+  {"id":"m1","team":"away","pos":[80,40]},
+  {"id":"m2","team":"away","pos":[76,52]}
+ ],
+ "ball":"ali",
+ "events":[
+  {"type":"hold","t":4.3,"dur":4.0,"focus":["ali"],"zoom":1.5,"caption":"الدقيقة ٩٦ · النصر ٣–١"},
+  {"type":"pass","t":8.4,"dur":1.6,"to":"bou","to_pos":[80,61],"caption":"علي الحسن ← نواف بوشل",
+   "also":[{"player":"m2","to":[80,57],"arrow":false}]},
+  {"type":"dribble","player":"bou","to":[87,62],"dur":1.8,"caption":"على الجهة اليمنى",
+   "also":[{"player":"d4","to":[90,58],"arrow":false},{"player":"cr7","to":[87,35]}]},
+  {"type":"pass","t":11.9,"dur":4.4,"to":"cr7","to_pos":[92,33],"air":true,"caption":"عرضية من بوشل…",
+   "also":[{"player":"d2","to":[95,31.5],"arrow":false},{"player":"d3","to":[94,39],"arrow":false},{"player":"n9","to":[92,25]}]},
+  {"type":"hold","dur":4.7,"focus":["cr7"],"zoom":0.8},
+  {"type":"shot","t":21.05,"dur":0.7,"target":[105,32.4],"result":"goal","celebrate":4.0,"height":1.6,
+   "also":[{"player":"gk","to":[104,32.6],"arrow":false}]}
+ ],
+ "captions":[
+  {"t":13.65,"until":16.3,"text":"ويحتفل قبل ما توصل الكورة!"},
+  {"t":16.6,"until":18.9,"text":"رونالدو · ٤٠ سنة"},
+  {"t":19.0,"until":21.0,"text":"يطير في نص المنطقة…"},
+  {"t":22.2,"until":24.6,"text":"الحارس يلمسها… وتدخل"},
+  {"t":24.9,"until":26.0,"text":"الهدف رقم ٩٥٤"}
+ ],
+ "highlights":[{"player":"bou","t":13.6,"until":16.3}]
+}
