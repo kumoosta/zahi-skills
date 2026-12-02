@@ -1,0 +1,16 @@
+{
+ "size": "9:16", "theme": "luxury",
+ "image": "perfume.jpg",
+ "hook": "عطر *يدوم* معك من الصبح لين الليل",
+ "badge": "جديد",
+ "brand": "عود رويال", "tagline": "ماء عطر · ١٠٠ مل",
+ "features": [
+  {"text": "غطاء ذهبي ثقيل", "icon": "✨", "at": [600, 380], "side": "right"},
+  {"text": "عود كمبودي فاخر", "sub": "مع لمسة عنبر", "icon": "🌿", "at": [585, 900], "side": "left"},
+  {"text": "ثبات ٢٤ ساعة", "icon": "⏳", "at": [640, 1150], "side": "right"}
+ ],
+ "price": {"now": 299, "was": 450, "note": "شامل الضريبة"},
+ "offer": {"text": "العرض ينتهي خلال", "hours": 24},
+ "code": "OUD20",
+ "cta": "اطلب الآن", "link": "zahi.store/oud"
+}
