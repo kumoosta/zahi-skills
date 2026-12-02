@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- جولة في موقعك · زاهي ستوديو. لا تعدّل هذا الملف يدويًا: site_tour.py يبني scene.html منه. -->
+<style>
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-800-normal.woff2);font-weight:800}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-800-normal.woff2);font-weight:800;unicode-range:U+0000-00FF}
+@font-face{font-family:Taj;src:url(fonts/tajawal-arabic-500-normal.woff2);font-weight:500}
+@font-face{font-family:Taj;src:url(fonts/tajawal-latin-500-normal.woff2);font-weight:500;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2);font-weight:700}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-700-normal.woff2);font-weight:700;unicode-range:U+0000-00FF}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2);font-weight:400}
+@font-face{font-family:Plex;src:url(fonts/ibm-plex-sans-arabic-latin-400-normal.woff2);font-weight:400;unicode-range:U+0000-00FF}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow:hidden;font-family:Plex,sans-serif}
+#stage{position:relative;overflow:hidden}
+#bg{position:absolute;inset:0}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.dev{position:absolute}
+.scr{position:absolute;overflow:hidden}
+.page{position:absolute;left:0;top:0;will-change:transform}
+.page img{display:block}
+.spot{position:absolute;pointer-events:none}
+.bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;direction:ltr}
+.ui{position:absolute;pointer-events:none}
+#cap{position:absolute;left:0;top:0;text-align:center;white-space:normal}
+#cap .t{display:inline-block;font-family:Taj;font-weight:800;line-height:1.3}
+#cap .s{display:block;font-family:Plex;font-weight:700;margin-top:8px}
+#title,#sub{position:absolute;left:0;right:0;text-align:center;padding:0 60px}
+#title{font-family:Taj;font-weight:800;line-height:1.25}
+#sub{font-family:Plex;font-weight:700}
+#cta{position:absolute;left:0;right:0;text-align:center}
+#cta span{display:inline-block;font-family:Taj;font-weight:800;direction:ltr}
+#cur{position:absolute;left:0;top:0;width:0;height:0}
+#ripple{position:absolute;border-radius:50%;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="world"></div>
+  <div id="title"></div>
+  <div id="sub"></div>
+  <div id="cap"><span class="t"></span><span class="s"></span></div>
+  <div id="ripple"></div>
+  <div id="cur"></div>
+  <div id="cta"><span></span></div>
+</div>
+<script>
+const D = /*DATA*/null;
+const C = D.colors, S = D.S;
+const $ = id => document.getElementById(id);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ss = x => { x = cl(x); return x * x * (3 - 2 * x); };
+const eio = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eout = x => 1 - Math.pow(1 - cl(x), 3);
+const back = x => { x = cl(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, u) => a + (b - a) * u;
+
+// ---------- static scene ----------
+document.body.style.background = C.bg;
+$('stage').style.width = D.W + 'px'; $('stage').style.height = D.H + 'px';
+$('bg').style.background = `radial-gradient(1200px 900px at 50% 30%, ${C.glow} 0%, rgba(0,0,0,0) 60%), radial-gradient(circle at 1px 1px, ${C.dots} 1.5px, transparent 0) 0 0/44px 44px, ${C.bg}`;
+const world = $('world');
+const SCR = {};
+D.screens.forEach(s => {
+  const d = document.createElement('div'); d.className = 'dev';
+  Object.assign(d.style, { left: s.x + 'px', top: s.y + 'px', width: s.dw + 'px', height: s.dh + 'px',
+    borderRadius: s.rad + 'px', background: C.device, boxShadow: `0 60px 140px rgba(0,0,0,.55), inset 0 0 0 3px ${C.deviceEdge}` });
+  const sc = document.createElement('div'); sc.className = 'scr';
+  Object.assign(sc.style, { left: s.sx + 'px', top: s.sy + 'px', width: s.sw + 'px', height: s.sh + 'px', borderRadius: s.srad + 'px', background: '#000' });
+  const pg = document.createElement('div'); pg.className = 'page';
+  const im = document.createElement('img'); im.src = s.src; im.style.width = s.sw + 'px'; im.style.height = (s.imgH * s.k) + 'px';
+  const sp = document.createElement('div'); sp.className = 'spot';
+  pg.appendChild(im); pg.appendChild(sp); sc.appendChild(pg); d.appendChild(sc);
+  if (s.device === 'phone') { // dynamic island
+    const isl = document.createElement('div');
+    Object.assign(isl.style, { position: 'absolute', left: (s.dw / 2 - s.sw * .16) + 'px', top: (s.sy + s.sw * .03) + 'px', width: (s.sw * .32) + 'px', height: (s.sw * .085) + 'px', borderRadius: '999px', background: '#000' });
+    d.appendChild(isl);
+  }
+  if (s.device === 'browser') {
+    const b = document.createElement('div'); b.className = 'bar';
+    Object.assign(b.style, { height: s.sy + 'px', padding: `0 ${s.sy * .5}px`, gap: s.sy * .22 + 'px' });
+    b.innerHTML = ['#ff5f57', '#febc2e', '#28c840'].map(c => `<span style="width:${s.sy * .26}px;height:${s.sy * .26}px;border-radius:50%;background:${c}"></span>`).join('') +
+      `<span style="margin-left:${s.sy * .4}px;flex:1;height:${s.sy * .56}px;border-radius:${s.sy}px;background:${C.urlBg};color:${C.urlFg};font:700 ${s.sy * .3}px Plex;display:flex;align-items:center;padding:0 ${s.sy * .4}px">${s.url || ''}</span>`;
+    d.appendChild(b);
+  }
+  world.appendChild(d);
+  SCR[s.id] = { s, page: pg, spot: sp };
+});
+const T = $('title'), ST = $('sub'), CAP = $('cap'), CT = CAP.querySelector('.t'), CS = CAP.querySelector('.s'), CTA = $('cta'), CUR = $('cur'), RIP = $('ripple');
+T.textContent = D.intro.title || ''; ST.textContent = D.intro.sub || '';
+T.style.cssText += `top:${D.L.title}px;font-size:${86 * S}px;color:${C.text};text-shadow:0 ${6 * S}px ${30 * S}px rgba(0,0,0,.6)`;
+ST.style.cssText += `top:${D.L.title + 128 * S}px;font-size:${40 * S}px;color:${C.textSub}`;
+CAP.style.width = (D.W - 120 * S) + 'px';
+CT.style.cssText += `font-size:${54 * S}px;padding:${18 * S}px ${40 * S}px ${22 * S}px;border-radius:${30 * S}px;background:${C.capBg};color:${C.capFg};box-shadow:0 ${16 * S}px ${50 * S}px rgba(0,0,0,.45);border:${3 * S}px solid ${C.accent}`;
+CS.style.cssText += `display:inline-block;font-size:${34 * S}px;color:${C.subFg};background:${C.subBg};padding:${8 * S}px ${26 * S}px ${10 * S}px;border-radius:999px;margin-top:${12 * S}px`;
+CAP.querySelector('.t').insertAdjacentHTML('afterend','<br>');
+CTA.style.top = D.L.cta + 'px';
+CTA.firstChild.style.cssText += `font-size:${60 * S}px;padding:${20 * S}px ${56 * S}px ${24 * S}px;border-radius:999px;background:${C.accent};color:${C.accentFg};box-shadow:0 ${16 * S}px ${50 * S}px rgba(0,0,0,.45)`;
+CTA.firstChild.textContent = D.outro.cta || '';
+CUR.innerHTML = `<svg width="${60 * S}" height="${60 * S}" viewBox="0 0 24 24" style="position:absolute;left:${-4 * S}px;top:${-2 * S}px;filter:drop-shadow(0 ${4 * S}px ${8 * S}px rgba(0,0,0,.5))"><path d="M4 2 L4 19 L8.5 14.8 L11.6 21.6 L14.4 20.3 L11.4 13.7 L17.6 13.4 Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+RIP.style.border = `${5 * S}px solid ${C.accent}`;
+
+// ---------- timeline ----------
+const K = D.keys; // [{t, cam:{x,y,w}, scroll:{id:val}}]
+function keyState(t) {
+  if (t <= K[0].t) return K[0];
+  for (let i = 1; i < K.length; i++) {
+    const a = K[i - 1], b = K[i];
+    if (t <= b.t) {
+      if (b.t - a.t < 1e-6) return b;
+      const u = eio((t - a.t) / (b.t - a.t));
+      const dist = Math.hypot(b.cam.x - a.cam.x, b.cam.y - a.cam.y), wm = Math.max(a.cam.w, b.cam.w);
+      const bump = Math.log(Math.max(1, dist / wm * .9)) * Math.sin(Math.PI * u);
+      const w = Math.exp(lerp(Math.log(a.cam.w), Math.log(b.cam.w), u) + bump);
+      const scroll = {}; for (const id in a.scroll) scroll[id] = lerp(a.scroll[id], b.scroll[id], u);
+      return { cam: { x: lerp(a.cam.x, b.cam.x, u), y: lerp(a.cam.y, b.cam.y, u), w }, scroll };
+    }
+  }
+  return K[K.length - 1];
+}
+
+window.render = function (t) {
+  const st = keyState(t), c = st.cam, k = D.W / c.w;
+  const tx = D.W / 2 - c.x * k, ty = D.H / 2 - c.y * k;
+  world.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+  for (const id in SCR) SCR[id].page.style.transform = `translateY(${-st.scroll[id] * SCR[id].s.k}px)`;
+  const toScreen = (s, x, y) => { // image px -> stage px
+    return [tx + (s.x + s.sx + x * s.k) * k, ty + (s.y + s.sy + (y - st.scroll[s.id]) * s.k) * k];
+  };
+  // active stop
+  let cur = null, ca = 0;
+  D.stops.forEach(sp => { const a = ss((t - sp.t1 + .15) / .35) * (1 - ss((t - sp.t2 + .05) / .3)); if (a > ca) { ca = a; cur = sp; } });
+  for (const id in SCR) SCR[id].spot.style.display = 'none';
+  if (cur && ca > 0.001) {
+    const s = SCR[cur.screen].s, r = cur.rect, sp = SCR[cur.screen].spot;
+    if (cur.style !== 'none') {
+      Object.assign(sp.style, { display: 'block', left: r[0] * s.k + 'px', top: r[1] * s.k + 'px', width: r[2] * s.k + 'px', height: r[3] * s.k + 'px',
+        borderRadius: (14 * S / k) + 'px',
+        boxShadow: `0 0 0 ${4 * S / k}px ${C.accent}, 0 0 0 4000px rgba(0,0,0,${(cur.style === 'box' ? 0 : C.dim) * ca})`, opacity: ca });
+    }
+    // caption
+    const [x0, y0] = toScreen(s, r[0], r[1]), [x1, y1] = toScreen(s, r[0] + r[2], r[1] + r[3]);
+    CT.textContent = cur.caption || ''; CS.textContent = cur.sub || ''; CS.style.display = cur.sub ? 'inline-block' : 'none';
+    CAP.style.display = cur.caption ? 'block' : 'none';
+    const ch = CAP.offsetHeight, gap = 34 * S;
+    let y = y1 + gap; if (y + ch > D.L.safeBottom) y = y0 - gap - ch;
+    y = cl(y, D.L.safeTop, D.L.safeBottom - ch);
+    const capA = ss((t - cur.t1 - .05) / .35) * (1 - ss((t - cur.t2 + .05) / .3));
+    CAP.style.left = (60 * S) + 'px'; CAP.style.top = y + 'px'; CAP.style.opacity = capA;
+    CAP.style.transform = `translateY(${(1 - eout(capA)) * 24 * S}px) scale(${.9 + .1 * back(capA)})`;
+  } else CAP.style.opacity = 0;
+  // cursor: glides to the next clickable stop's centre and clicks on arrival
+  let cx = null, cy = null, cA = 0, rip = 0;
+  for (let i = 0; i < D.stops.length; i++) {
+    const sp = D.stops[i]; if (!sp.click) continue;
+    const s = SCR[sp.screen].s, r = sp.rect;
+    const [px, py] = toScreen(s, r[0] + r[2] * .55, r[1] + r[3] * .6);
+    if (t >= sp.t0 - .2 && t <= sp.t2) {
+      const u = eio((t - sp.t0 - .3) / Math.max(.3, sp.t1 - sp.t0 - .1));
+      const sx = D.W * .78, sy = D.H * .82;
+      cx = lerp(sx, px, u); cy = lerp(sy, py, u);
+      cA = ss((t - sp.t0) / .3) * (1 - ss((t - sp.t2 + .35) / .3));
+      rip = cl((t - sp.t1 - .15) / .55);
+      if (t < sp.t1 + .15) rip = 0;
+      break;
+    }
+  }
+  if (cx !== null) {
+    CUR.style.display = 'block'; CUR.style.left = cx + 'px'; CUR.style.top = cy + 'px'; CUR.style.opacity = cA;
+    const press = rip > 0 && rip < .25 ? .85 : 1; CUR.firstChild.style.transform = `scale(${press})`;
+    if (rip > 0 && rip < 1) {
+      const R = (20 + 90 * eout(rip)) * S;
+      Object.assign(RIP.style, { display: 'block', left: cx - R + 'px', top: cy - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px', opacity: (1 - rip) * cA });
+    } else RIP.style.display = 'none';
+  } else { CUR.style.display = 'none'; RIP.style.display = 'none'; }
+  // title (intro) and CTA (outro)
+  const ti = 1 - ss((t - D.intro.t + .35) / .35), to = ss((t - D.outro.t0 - .2) / .5);
+  const ta = Math.max(Math.min(ss(t / .4), ti), D.outro.title ? to : 0);
+  const showOutroText = t > D.outro.t0;
+  T.textContent = showOutroText ? (D.outro.title || '') : (D.intro.title || '');
+  ST.textContent = showOutroText ? (D.outro.sub || '') : (D.intro.sub || '');
+  T.style.opacity = ta; ST.style.opacity = ta;
+  T.style.transform = `translateY(${(1 - eout(ta)) * 30 * S}px)`;
+  const ca2 = ss((t - D.outro.t0 - .6) / .5);
+  CTA.style.opacity = D.outro.cta ? ca2 : 0;
+  CTA.style.transform = `scale(${(.85 + .15 * back(ca2)) * (1 + .03 * Math.sin(Math.max(0, t - D.outro.t0 - 1.2) * 5))})`;
+};
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => 0))]).then(() => { window.render(0); document.body.dataset.ready = '1'; });
+</script>
+</body>
+</html>
