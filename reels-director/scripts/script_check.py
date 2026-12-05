@@ -51,6 +51,7 @@ def check(text, seconds=None, wps=2.0):
     if len(first.split()) < 3 and len(lines) > 1:  # هوك مقسوم على سطرين
         first = first + ' ' + re.split(r'[.!؟?]', lines[1])[0].strip()
     hook = first
+    hook_q = bool(lines) and bool(re.match(r'^[^.!؟?]*[؟?]', lines[0]))
     tail = ' '.join(words[int(n * 0.8):])
     score, notes, items = 0, [], []
 
@@ -64,7 +65,7 @@ def check(text, seconds=None, wps=2.0):
     opener = next((o for o in OPENERS if o in ' '.join(words[:12])), None)
     add('بدون مقدمة', 10, opener is None, 'يدخل في الموضوع من أول كلمة', f'يبدأ بمقدمة («{opener}»). احذفها وابدأ بالهوك')
     defin = bool(DEFINE.search(hook))
-    concrete = bool(CONCRETE.search(hook)) or any(p in hook + ' ' for p in PIVOTS) or hook.startswith(QWORDS) or any(w in hook for w in LOSS)
+    concrete = hook_q or bool(CONCRETE.search(hook)) or any(p in hook + ' ' for p in PIVOTS) or hook.startswith(QWORDS) or any(w in hook for w in LOSS)
     add('هوك محدد', 10, concrete and not defin,
         'الهوك فيه سؤال أو رقم أو خسارة أو تناقض',
         'الهوك يبدأ بتعريف («… هي …»). ابدأ بالنتيجة أو الخسارة أو سؤال' if defin else 'الهوك عام. حط سؤال، أو رقم، أو خسارة، أو «بس…»')
