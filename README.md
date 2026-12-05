@@ -6,6 +6,8 @@
 كل مهارة مجرّبة على حالة حقيقية، ومكتوب فيها وش تحتاج وكم تكلّف، قبل ما تحمّلها.
 
 🌐 **المكتبة كاملة:** [zahistudio.com/skills](https://www.zahistudio.com/skills)
+📢 **قناة تيليقرام:** [t.me/zahiskills](https://t.me/zahiskills): المهارات الجديدة أول بأول، وفايدة كل يوم
+🤖 **البوت:** [@zahiskillsbot](https://t.me/zahiskillsbot): اكتب اسم المهارة ويرسل لك الرابط، أو اطلب مهارة لشغلك مجانًا
 
 ---
 
