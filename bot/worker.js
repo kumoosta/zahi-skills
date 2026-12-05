@@ -3,6 +3,7 @@
 //   BOT_TOKEN    (Secret)  توكن البوت من BotFather
 //   ADMIN_ID     (Text)    أرقام حسابات المدراء في تيليقرام، بينها فاصلة (من الأمر /myid)، عشان توصلهم الطلبات
 //   CHANNEL_URL  (Text، اختياري)  رابط القناة، مثل https://t.me/zahiskills
+//   STATS        (KV binding، اختياري)  للإحصائيات: الأمر /stats للمدراء
 //   CHANNEL_ID   (Text، اختياري)  يوزر القناة للنشر المجدول، مثل @zahiskills (البوت لازم يكون مشرف فيها)
 // المنشورات المجدولة في bot/posts.json، والتشغيل بـ Cron Trigger: 0 9,18 * * * (١٢ الظهر و٩ الليل بتوقيت الرياض)
 // بعد النشر افتح مرة وحدة: https://<اسم-الوركر>.workers.dev/setup
@@ -87,7 +88,7 @@ const WELCOME =
   'هنا مكتبة <b>مهارات Claude المجانية</b> من زاهي ستوديو.\n\n' +
   'اكتب اسم المهارة أو الكلمة اللي شفتها في الفيديو (مثل: <b>أمان</b>، <b>جداول</b>، <b>حقيبة</b>)، أو اختر من تحت 👇';
 
-function skillCard(s, d) {
+function skillCard(s, d, env) {
   const text =
     `<b>${esc(s.name)}</b>\n\n${esc(s.desc)}\n\n` +
     '<b>التثبيت:</b> حمّل الملف (لا تفك الضغط)، وفي Claude افتح ' +
@@ -97,10 +98,10 @@ function skillCard(s, d) {
     [{ text: 'تفاصيل على GitHub', url: `${d.repo}/tree/main/${s.slug}` }],
     [{ text: '↩️ القائمة', callback_data: 'menu' }],
   ];
-  return { text, reply_markup: { inline_keyboard: kb } };
+  return withChannel(env, { text, reply_markup: { inline_keyboard: kb } });
 }
 
-function kitCard(k, d) {
+function kitCard(k, d, env) {
   const list = d.skills.filter((s) => s.cat === k.cat).map((s) => `• ${esc(s.name)}`).join('\n');
   const text =
     `${k.emoji} <b>${esc(k.name)}</b> · ${ar(k.count)} ${k.count > 10 ? 'مهارة' : 'مهارات'}\n\n${list}\n\n` +
@@ -113,7 +114,14 @@ function kitCard(k, d) {
     [{ text: 'تفاصيل على GitHub', url: `${d.repo}#readme` }],
     [{ text: '↩️ القائمة', callback_data: 'menu' }],
   ];
-  return { text, reply_markup: { inline_keyboard: kb } };
+  return withChannel(env, { text, reply_markup: { inline_keyboard: kb } });
+}
+
+function withChannel(env, m) {
+  if (!env || !env.CHANNEL_URL) return m;
+  m.text += '\n\n📢 تابع القناة عشان توصلك المهارات الجديدة أول بأول.';
+  m.reply_markup.inline_keyboard.splice(1, 0, [{ text: '📢 تابع قناة زاهي', url: env.CHANNEL_URL }]);
+  return m;
 }
 
 function catsMenu(d) {
@@ -159,6 +167,46 @@ async function secretFor(env) {
   return [...new Uint8Array(h)].slice(0, 24).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+// إحصائيات بسيطة في Workers KV (binding اسمه STATS). إذا ما فيه ربط، البوت يشتغل عادي بدونها.
+async function bump(env, key, n = 1) {
+  if (!env.STATS) return;
+  try {
+    const v = parseInt((await env.STATS.get(key)) || '0', 10);
+    await env.STATS.put(key, String(v + n));
+  } catch (e) {}
+}
+async function seenUser(env, id) {
+  if (!env.STATS || !id) return;
+  try {
+    const k = 'u:' + id;
+    if (!(await env.STATS.get(k))) {
+      await env.STATS.put(k, '1');
+      await bump(env, 'users');
+      await bump(env, 'users:' + new Date().toISOString().slice(0, 10));
+    }
+  } catch (e) {}
+}
+const track = (env, key) => (env.__ctx ? env.__ctx.waitUntil(bump(env, key)) : bump(env, key));
+
+async function statsText(env, d) {
+  if (!env.STATS) return 'الإحصائيات تحتاج ربط KV باسم STATS.';
+  const g = async (k) => parseInt((await env.STATS.get(k)) || '0', 10);
+  const today = new Date().toISOString().slice(0, 10);
+  const views = [];
+  for (const s of d.skills) views.push([s.name, await g('v:' + s.slug)]);
+  for (const k of d.kits) views.push([k.name, await g('v:' + k.slug)]);
+  views.sort((a, b) => b[1] - a[1]);
+  const top = views.filter((x) => x[1] > 0).slice(0, 10).map(([n, v], i) => `${ar(i + 1)}. ${esc(n)} · ${ar(v)}`).join('\n') || 'لسه ما فيه';
+  return (
+    '📊 <b>إحصائيات البوت</b>\n\n' +
+    `👥 المستخدمين: <b>${ar(await g('users'))}</b> (اليوم: ${ar(await g('users:' + today))})\n` +
+    `▶️ مرات /start: ${ar(await g('starts'))}\n` +
+    `💡 طلبات المهارات: ${ar(await g('requests'))}\n` +
+    `🔎 بحث بدون نتيجة: ${ar(await g('misses'))}\n\n` +
+    `<b>أكثر المهارات طلبًا:</b>\n${top}`
+  );
+}
+
 const isAdmin = (env, id) => String(env.ADMIN_ID || '').split(/[,\s]+/).includes(String(id));
 
 async function getPosts() {
@@ -175,6 +223,7 @@ async function onMessage(env, msg) {
   if (msg.chat.type !== 'private') return;
   const d = await getData();
   const text = (msg.text || '').trim();
+  if (env.__ctx) env.__ctx.waitUntil(seenUser(env, msg.from && msg.from.id));
 
   // طلب مهارة: رد على رسالة «اكتب طلبك»
   if (msg.reply_to_message && (msg.reply_to_message.text || '').startsWith(REQ_MARK)) {
@@ -186,6 +235,7 @@ async function onMessage(env, msg) {
       const note = `💡 <b>طلب مهارة جديد</b>\nمن: ${who} (<code>${u.id}</code>)\n\n${esc(text.slice(0, 3500))}`;
       for (const a of admins) await tg(env, 'sendMessage', { chat_id: a, text: note, parse_mode: 'HTML' });
     }
+    track(env, 'requests');
     return send(env, chat, {
       text: 'وصل طلبك 🙌\nنختار كل أسبوع طلب أو طلبين نسويهم مجانًا، ونعلن عنهم في القناة. لا ترسل بيانات عملاء أو كلمات سر.',
       reply_markup: mainMenu(env),
@@ -193,15 +243,17 @@ async function onMessage(env, msg) {
   }
 
   if (text.startsWith('/start')) {
+    track(env, 'starts');
     const p = text.split(' ')[1];
     if (p) {
       const k = d.kits.find((x) => x.slug === p);
-      if (k) return send(env, chat, kitCard(k, d));
+      if (k) { track(env, 'v:' + k.slug); return send(env, chat, kitCard(k, d, env)); }
       const s = d.skills.find((x) => x.slug === p);
-      if (s) return send(env, chat, skillCard(s, d));
+      if (s) { track(env, 'v:' + s.slug); return send(env, chat, skillCard(s, d, env)); }
     }
     return send(env, chat, { text: WELCOME, reply_markup: mainMenu(env) });
   }
+  if (text === '/stats' && isAdmin(env, chat)) return send(env, chat, { text: await statsText(env, d) });
   if ((text === '/queue' || text === '/preview') && isAdmin(env, chat)) {
     const upcoming = (await getPosts()).filter((p) => p.t > Date.now() - 60000);
     if (!upcoming.length) return send(env, chat, { text: 'ما فيه منشورات مجدولة.' });
@@ -219,9 +271,10 @@ async function onMessage(env, msg) {
   if (text === '/help') return send(env, chat, { text: HOW, reply_markup: mainMenu(env) });
 
   const m = findMatch(text, d);
-  if (m && m.skill) return send(env, chat, skillCard(m.skill, d));
-  if (m && m.kit) return send(env, chat, kitCard(m.kit, d));
+  if (m && m.skill) { track(env, 'v:' + m.skill.slug); return send(env, chat, skillCard(m.skill, d, env)); }
+  if (m && m.kit) { track(env, 'v:' + m.kit.slug); return send(env, chat, kitCard(m.kit, d, env)); }
   if (m && m.kits) return send(env, chat, { text: 'عندنا ٣ حقائب، اختر وحدة 👇', reply_markup: mainMenu(env) });
+  track(env, 'misses');
   return send(env, chat, { text: 'ما لقيت مهارة بهالاسم 🤔\nجرّب كلمة ثانية، أو اختر من القائمة:', reply_markup: mainMenu(env) });
 }
 
@@ -241,8 +294,8 @@ async function onCallback(env, q) {
   if (k === 'menu') m = { text: WELCOME, reply_markup: mainMenu(env) };
   else if (k === 'cats') m = catsMenu(d);
   else if (k === 'cat') m = catList(v, d);
-  else if (k === 's') { const s = d.skills.find((x) => x.slug === v); if (s) m = skillCard(s, d); }
-  else if (k === 'kit') { const x = d.kits.find((y) => y.slug === v); if (x) m = kitCard(x, d); }
+  else if (k === 's') { const s = d.skills.find((x) => x.slug === v); if (s) { m = skillCard(s, d, env); track(env, 'v:' + v); } }
+  else if (k === 'kit') { const x = d.kits.find((y) => y.slug === v); if (x) { m = kitCard(x, d, env); track(env, 'v:' + v); } }
   else if (k === 'how') m = { text: HOW, reply_markup: mainMenu(env) };
   await tg(env, 'answerCallbackQuery', { callback_query_id: q.id });
   if (k === 'req') return askRequest(env, chat);
@@ -270,7 +323,8 @@ export default {
     ctx.waitUntil(runSchedule(env, event.scheduledTime));
   },
 
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    env = Object.assign({}, env, { __ctx: ctx });
     const url = new URL(req.url);
     if (!env.BOT_TOKEN) return new Response('BOT_TOKEN ناقص: أضفه من Settings → Variables and Secrets', { status: 500 });
 
