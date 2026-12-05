@@ -3,9 +3,12 @@
 //   BOT_TOKEN    (Secret)  توكن البوت من BotFather
 //   ADMIN_ID     (Text)    أرقام حسابات المدراء في تيليقرام، بينها فاصلة (من الأمر /myid)، عشان توصلهم الطلبات
 //   CHANNEL_URL  (Text، اختياري)  رابط القناة، مثل https://t.me/zahiskills
+//   CHANNEL_ID   (Text، اختياري)  يوزر القناة للنشر المجدول، مثل @zahiskills (البوت لازم يكون مشرف فيها)
+// المنشورات المجدولة في bot/posts.json، والتشغيل بـ Cron Trigger: 0 9,18 * * * (١٢ الظهر و٩ الليل بتوقيت الرياض)
 // بعد النشر افتح مرة وحدة: https://<اسم-الوركر>.workers.dev/setup
 
 const DATA_URL = 'https://raw.githubusercontent.com/kumoosta/zahi-skills/main/bot/skills.json';
+const POSTS_URL = 'https://raw.githubusercontent.com/kumoosta/zahi-skills/main/bot/posts.json';
 const REQ_MARK = '📝 اكتب طلبك';
 
 const CATS = {
@@ -156,6 +159,17 @@ async function secretFor(env) {
   return [...new Uint8Array(h)].slice(0, 24).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const isAdmin = (env, id) => String(env.ADMIN_ID || '').split(/[,\s]+/).includes(String(id));
+
+async function getPosts() {
+  const r = await fetch(POSTS_URL + '?t=' + Date.now(), { cf: { cacheTtl: 0 } });
+  if (!r.ok) throw new Error('posts.json ' + r.status);
+  return (await r.json()).map((p) => ({ ...p, t: Date.parse(p.at) })).sort((a, b) => a.t - b.t);
+}
+
+const fmtTime = (t) =>
+  new Date(t).toLocaleString('ar-SA-u-ca-gregory-nu-arab', { timeZone: 'Asia/Riyadh', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+
 async function onMessage(env, msg) {
   const chat = msg.chat.id;
   if (msg.chat.type !== 'private') return;
@@ -187,6 +201,16 @@ async function onMessage(env, msg) {
       if (s) return send(env, chat, skillCard(s, d));
     }
     return send(env, chat, { text: WELCOME, reply_markup: mainMenu(env) });
+  }
+  if ((text === '/queue' || text === '/preview') && isAdmin(env, chat)) {
+    const upcoming = (await getPosts()).filter((p) => p.t > Date.now() - 60000);
+    if (!upcoming.length) return send(env, chat, { text: 'ما فيه منشورات مجدولة.' });
+    if (text === '/preview') {
+      await send(env, chat, { text: `👀 المنشور الجاي (${esc(fmtTime(upcoming[0].t))}):` });
+      return tg(env, 'sendMessage', { chat_id: chat, text: upcoming[0].text, link_preview_options: { is_disabled: true } });
+    }
+    const list = upcoming.slice(0, 14).map((p) => `• ${esc(fmtTime(p.t))}\n   ${esc(p.text.split('\n')[0])}`).join('\n');
+    return send(env, chat, { text: `🗓️ <b>المنشورات المجدولة</b> (${ar(upcoming.length)})\nالقناة: ${esc(env.CHANNEL_ID || 'غير محددة')}\n\n${list}` });
   }
   if (text === '/myid') return send(env, chat, { text: `رقمك: <code>${chat}</code>` });
   if (text === '/skills') return send(env, chat, catsMenu(d));
@@ -231,7 +255,21 @@ async function onCallback(env, q) {
   }
 }
 
+async function runSchedule(env, when) {
+  if (!env.CHANNEL_ID) return;
+  const due = (await getPosts()).filter((p) => Math.abs(p.t - when) < 20 * 60 * 1000);
+  const admins = String(env.ADMIN_ID || '').split(/[,\s]+/).filter(Boolean);
+  for (const p of due) {
+    const r = await tg(env, 'sendMessage', { chat_id: env.CHANNEL_ID, text: p.text, link_preview_options: { is_disabled: true } });
+    if (!r.ok) for (const a of admins) await tg(env, 'sendMessage', { chat_id: a, text: `⚠️ ما قدرت أنشر منشور ${p.at} في القناة: ${r.description || ''}` });
+  }
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(runSchedule(env, event.scheduledTime));
+  },
+
   async fetch(req, env) {
     const url = new URL(req.url);
     if (!env.BOT_TOKEN) return new Response('BOT_TOKEN ناقص: أضفه من Settings → Variables and Secrets', { status: 500 });
