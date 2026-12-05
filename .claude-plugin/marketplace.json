@@ -13,7 +13,7 @@
       "category": "design",
       "source": {
         "source": "archive",
-        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.0/designer-kit.zip",
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.1/designer-kit.zip",
         "sha256": "7b749f9499099ff524c95cd555bcaa56b24419b280b6d328277462b9fd3c7b32"
       }
     },
@@ -24,7 +24,7 @@
       "category": "marketing",
       "source": {
         "source": "archive",
-        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.0/marketing-kit.zip",
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.1/marketing-kit.zip",
         "sha256": "bfc2083e4501a2db42912706463c023605133d2191f47c8a6694f18277bae4c9"
       }
     },
@@ -35,8 +35,8 @@
       "category": "development",
       "source": {
         "source": "archive",
-        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.0/developer-kit.zip",
-        "sha256": "63f56002a8647474f7457566a186d6aaed42d328b79af7a32c9e187aaa87e264"
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.1/developer-kit.zip",
+        "sha256": "b12f88e87908fc17bc96b34190cf49e3fda23dce95a6c3fe58a679eebb72ceba"
       }
     }
   ]
