@@ -1,7 +1,7 @@
 // بوت مهارات زاهي ستوديو على تيليقرام · Cloudflare Worker
 // المتغيرات (Settings → Variables and Secrets):
 //   BOT_TOKEN    (Secret)  توكن البوت من BotFather
-//   ADMIN_ID     (Text)    رقم حسابك في تيليقرام (يطلع لك من الأمر /myid)، عشان توصلك الطلبات
+//   ADMIN_ID     (Text)    أرقام حسابات المدراء في تيليقرام، بينها فاصلة (من الأمر /myid)، عشان توصلهم الطلبات
 //   CHANNEL_URL  (Text، اختياري)  رابط القناة، مثل https://t.me/zahiskills
 // بعد النشر افتح مرة وحدة: https://<اسم-الوركر>.workers.dev/setup
 
@@ -165,14 +165,12 @@ async function onMessage(env, msg) {
   // طلب مهارة: رد على رسالة «اكتب طلبك»
   if (msg.reply_to_message && (msg.reply_to_message.text || '').startsWith(REQ_MARK)) {
     if (!text || text.length < 5) return send(env, chat, { text: 'اكتب طلبك بجملة أو جملتين 🙏' });
-    if (env.ADMIN_ID) {
+    const admins = String(env.ADMIN_ID || '').split(/[,\s]+/).filter(Boolean);
+    if (admins.length) {
       const u = msg.from || {};
       const who = u.username ? '@' + u.username : esc([u.first_name, u.last_name].filter(Boolean).join(' '));
-      await tg(env, 'sendMessage', {
-        chat_id: env.ADMIN_ID,
-        text: `💡 <b>طلب مهارة جديد</b>\nمن: ${who} (<code>${u.id}</code>)\n\n${esc(text.slice(0, 3500))}`,
-        parse_mode: 'HTML',
-      });
+      const note = `💡 <b>طلب مهارة جديد</b>\nمن: ${who} (<code>${u.id}</code>)\n\n${esc(text.slice(0, 3500))}`;
+      for (const a of admins) await tg(env, 'sendMessage', { chat_id: a, text: note, parse_mode: 'HTML' });
     }
     return send(env, chat, {
       text: 'وصل طلبك 🙌\nنختار كل أسبوع طلب أو طلبين نسويهم مجانًا، ونعلن عنهم في القناة. لا ترسل بيانات عملاء أو كلمات سر.',
