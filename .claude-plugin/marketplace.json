@@ -1,0 +1,43 @@
+{
+  "name": "zahi-skills",
+  "description": "حقائب زاهي ستوديو: مهارات Claude عربية مجانية، مجموعة في حقائب تتثبّت بأمر واحد.",
+  "owner": {
+    "name": "Zahi Studio",
+    "url": "https://github.com/kumoosta"
+  },
+  "plugins": [
+    {
+      "name": "designer-kit",
+      "displayName": "حقيبة المصمم",
+      "description": "٣ مهارات عربية للتصميم: مصمم الواجهات العربية، ولمسة مصمم، وارسم فكرتك.",
+      "category": "design",
+      "source": {
+        "source": "archive",
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.0/designer-kit.zip",
+        "sha256": "7b749f9499099ff524c95cd555bcaa56b24419b280b6d328277462b9fd3c7b32"
+      }
+    },
+    {
+      "name": "marketing-kit",
+      "displayName": "حقيبة المسوّق",
+      "description": "١٠ مهارات عربية للتسويق والمحتوى والمتاجر: حقيبة المسوّق، وسيو عربي، وكاشف الكلام الآلي، وصوت براندك، وراد التقييمات، وحملة الموسم، ومخرج الريلز، والكاروسيل، ونسخ الإعلان، وإعلان المنتج.",
+      "category": "marketing",
+      "source": {
+        "source": "archive",
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.0/marketing-kit.zip",
+        "sha256": "bfc2083e4501a2db42912706463c023605133d2191f47c8a6694f18277bae4c9"
+      }
+    },
+    {
+      "name": "developer-kit",
+      "displayName": "حقيبة المبرمج",
+      "description": "٤ مهارات عربية لأصحاب مشاريع الـ vibe coding: مولّد CLAUDE.md، وفاحص الأمان، ومصمم قاعدة البيانات، ومحلل النظام.",
+      "category": "development",
+      "source": {
+        "source": "archive",
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.0/developer-kit.zip",
+        "sha256": "63f56002a8647474f7457566a186d6aaed42d328b79af7a32c9e187aaa87e264"
+      }
+    }
+  ]
+}
