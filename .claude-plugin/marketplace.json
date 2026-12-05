@@ -20,12 +20,12 @@
     {
       "name": "marketing-kit",
       "displayName": "حقيبة المسوّق",
-      "description": "١٠ مهارات عربية للتسويق والمحتوى والمتاجر: حقيبة المسوّق، وسيو عربي، وكاشف الكلام الآلي، وصوت براندك، وراد التقييمات، وحملة الموسم، ومخرج الريلز، والكاروسيل، ونسخ الإعلان، وإعلان المنتج.",
+      "description": "١١ مهارة عربية للتسويق والمحتوى والمتاجر: حقيبة المسوّق، وسيو عربي، وكاشف الكلام الآلي، وصوت براندك، وراد التقييمات، وحملة الموسم، ومخرج الريلز، والكاروسيل، ونسخ الإعلان، وإعلان المنتج، وكاتب البرومبت.",
       "category": "marketing",
       "source": {
         "source": "archive",
-        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.1/marketing-kit.zip",
-        "sha256": "bfc2083e4501a2db42912706463c023605133d2191f47c8a6694f18277bae4c9"
+        "url": "https://github.com/kumoosta/zahi-skills/releases/download/kits-v1.2/marketing-kit.zip",
+        "sha256": "ccdef7498b8b5162f56868a04de474db13eb18de1700efb62c7c2e579ca609d6"
       }
     },
     {
