@@ -145,6 +145,19 @@
       "url": "https://github.com/kumoosta/zahi-skills/releases/download/prompt-writer-v1.0/prompt-writer.zip"
     },
     {
+      "slug": "content-writer",
+      "name": "كاتب المحتوى",
+      "desc": "يكتب لك أي نص عربي جاهز للنشر: إعلان، ووصف منتج لسلة أو زد، ومقال، وبوست، وإيميل. بلهجتك أو بالفصحى، ويراجع كل نص لغويًا قبل ما يسلّمه: الهمزات، والتاء المربوطة، والصيغ الغلط، والنحو",
+      "cat": "marketing",
+      "kw": [
+        "كاتب المحتوى",
+        "محتوى",
+        "تدقيق",
+        "صياغة"
+      ],
+      "url": "https://github.com/kumoosta/zahi-skills/releases/download/content-writer-v1.0/content-writer.zip"
+    },
+    {
       "slug": "system-analyst",
       "name": "محلل النظام",
       "desc": "لأصحاب الـ vibe coding: يحوّل فكرتك لوثيقة متطلبات، أو يحلل مشروعك أو موقعك ويكشف الأعطال الصامتة بالملف ورقم السطر",
@@ -273,9 +286,9 @@
       "name": "حقيبة المسوّق",
       "emoji": "📈",
       "cat": "marketing",
-      "count": 11,
-      "ver": "1.1.0",
-      "date": "٥ ديسمبر ٢٠٢٦"
+      "count": 12,
+      "ver": "1.2.0",
+      "date": "٦ ديسمبر ٢٠٢٦"
     },
     {
       "slug": "developer-kit",
