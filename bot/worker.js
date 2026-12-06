@@ -11,6 +11,8 @@
 const DATA_URL = 'https://raw.githubusercontent.com/kumoosta/zahi-skills/main/bot/skills.json';
 const POSTS_URL = 'https://raw.githubusercontent.com/kumoosta/zahi-skills/main/bot/posts.json';
 const REQ_MARK = '📝 اكتب طلبك';
+const NOTE_MARK = '💡 طلب مهارة جديد';
+const REP_MARK = '✍️ الرد على';
 
 const CATS = {
   design: '🎨 تصميم',
@@ -201,7 +203,7 @@ async function statsText(env, d) {
     '📊 <b>إحصائيات البوت</b>\n\n' +
     `👥 المستخدمين: <b>${ar(await g('users'))}</b> (اليوم: ${ar(await g('users:' + today))})\n` +
     `▶️ مرات /start: ${ar(await g('starts'))}\n` +
-    `💡 طلبات المهارات: ${ar(await g('requests'))}\n` +
+    `💡 طلبات المهارات: ${ar(await g('requests'))} (ردود: ${ar(await g('replies'))})\n` +
     `🔎 بحث بدون نتيجة: ${ar(await g('misses'))}\n\n` +
     `<b>أكثر المهارات طلبًا:</b>\n${top}`
   );
@@ -225,6 +227,15 @@ async function onMessage(env, msg) {
   const text = (msg.text || '').trim();
   if (env.__ctx) env.__ctx.waitUntil(seenUser(env, msg.from && msg.from.id));
 
+  // رد المدير على صاحب الطلب: رد على رسالة «✍️ الرد على…» أو على إشعار الطلب نفسه
+  if (msg.reply_to_message && isAdmin(env, chat)) {
+    const rt = msg.reply_to_message.text || '';
+    let uid = null;
+    if (rt.startsWith(REP_MARK)) uid = (rt.match(/رقم: (\d+)/) || [])[1];
+    else if (rt.startsWith(NOTE_MARK)) uid = (rt.match(/\((\d{3,})\)/) || [])[1];
+    if (uid) return replyToUser(env, chat, msg, uid, text);
+  }
+
   // طلب مهارة: رد على رسالة «اكتب طلبك»
   if (msg.reply_to_message && (msg.reply_to_message.text || '').startsWith(REQ_MARK)) {
     if (!text || text.length < 5) return send(env, chat, { text: 'اكتب طلبك بجملة أو جملتين 🙏' });
@@ -233,7 +244,8 @@ async function onMessage(env, msg) {
       const u = msg.from || {};
       const who = u.username ? '@' + u.username : esc([u.first_name, u.last_name].filter(Boolean).join(' '));
       const note = `💡 <b>طلب مهارة جديد</b>\nمن: ${who} (<code>${u.id}</code>)\n\n${esc(text.slice(0, 3500))}`;
-      for (const a of admins) await tg(env, 'sendMessage', { chat_id: a, text: note, parse_mode: 'HTML' });
+      const kb = { inline_keyboard: [[{ text: '✍️ رد عليه', callback_data: `rep:${u.id}` }]] };
+      for (const a of admins) await tg(env, 'sendMessage', { chat_id: a, text: note, parse_mode: 'HTML', reply_markup: kb });
     }
     track(env, 'requests');
     return send(env, chat, {
@@ -285,6 +297,30 @@ const askRequest = (env, chat) =>
     reply_markup: { force_reply: true, input_field_placeholder: 'مثال: مهارة تكتب عروض أسعار لمكتب تصميم' },
   });
 
+async function replyToUser(env, chat, msg, uid, text) {
+  if (!text) return send(env, chat, { text: 'الرد لازم يكون نص 🙏' });
+  const r = await tg(env, 'sendMessage', {
+    chat_id: uid,
+    text: `💬 <b>رد من فريق زاهي على طلبك</b>\n\n${esc(text.slice(0, 3500))}`,
+    parse_mode: 'HTML',
+    reply_markup: { inline_keyboard: [[{ text: '✍️ رد على الفريق', callback_data: 'req' }], [{ text: '↩️ القائمة', callback_data: 'menu' }]] },
+  });
+  if (!r.ok) return send(env, chat, { text: `⚠️ ما وصل الرد: ${esc(r.description || 'خطأ')}\n(ممكن صاحب الطلب أوقف البوت)` });
+  track(env, 'replies');
+  await send(env, chat, { text: '✅ وصل ردك لصاحب الطلب' });
+  const me = msg.from || {};
+  const by = me.username ? '@' + me.username : esc(me.first_name || 'مدير');
+  const others = String(env.ADMIN_ID || '').split(/[,\s]+/).filter((a) => a && a !== String(chat));
+  for (const a of others) await send(env, a, { text: `📨 ${by} رد على الطلب (<code>${uid}</code>):\n\n${esc(text.slice(0, 3000))}` });
+}
+
+const askReply = (env, chat, uid) =>
+  tg(env, 'sendMessage', {
+    chat_id: chat,
+    text: `${REP_MARK} صاحب الطلب\nرقم: ${uid}\nاكتب ردك في رد على هالرسالة 👇 والبوت يوصله له باسم «بوت مكتبة زاهي».`,
+    reply_markup: { force_reply: true, input_field_placeholder: 'اكتب ردك هنا' },
+  });
+
 async function onCallback(env, q) {
   const chat = q.message.chat.id;
   const mid = q.message.message_id;
@@ -298,6 +334,7 @@ async function onCallback(env, q) {
   else if (k === 'kit') { const x = d.kits.find((y) => y.slug === v); if (x) { m = kitCard(x, d, env); track(env, 'v:' + v); } }
   else if (k === 'how') m = { text: HOW, reply_markup: mainMenu(env) };
   await tg(env, 'answerCallbackQuery', { callback_query_id: q.id });
+  if (k === 'rep') return isAdmin(env, chat) && /^\d+$/.test(v || '') ? askReply(env, chat, v) : null;
   if (k === 'req') return askRequest(env, chat);
   if (m) {
     const r = await tg(env, 'editMessageText', {
