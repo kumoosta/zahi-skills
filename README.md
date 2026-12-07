@@ -7,7 +7,8 @@
 
 🌐 **المكتبة كاملة:** [zahistudio.com/skills](https://www.zahistudio.com/skills)
 📢 **قناة تيليقرام:** [t.me/zahiskills](https://t.me/zahiskills): المهارات الجديدة أول بأول، وفايدة كل يوم
-🤖 **البوت:** [@zahiskillsbot](https://t.me/zahiskillsbot): اكتب اسم المهارة ويرسل لك الرابط، أو اطلب مهارة لشغلك مجانًا
+🤖 **البوت:** [@zahiskillsbot](https://t.me/zahiskillsbot): اكتب اسم المهارة ويرسل لك الرابط
+𝕏 **إكس:** [@zahiskills](https://x.com/zahiskills) · 🎵 **تيك توك:** [@zahiskills](https://www.tiktok.com/@zahiskills)
 
 ---
 
