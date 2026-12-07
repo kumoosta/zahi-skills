@@ -85,7 +85,8 @@ function mainMenu(env) {
     [{ text: '📚 كل المهارات', callback_data: 'cats' }],
     [{ text: '🛠️ كيف أثبّت؟', callback_data: 'how' }, { text: '💡 اطلب مهارة', callback_data: 'req' }],
   ];
-  if (env.CHANNEL_URL) rows.push([{ text: '📢 القناة', url: env.CHANNEL_URL }]);
+  const social = [{ text: '𝕏 إكس', url: 'https://x.com/zahiskills' }, { text: '🎵 تيك توك', url: 'https://www.tiktok.com/@zahiskills' }];
+  rows.push(env.CHANNEL_URL ? [{ text: '📢 القناة', url: env.CHANNEL_URL }, ...social] : social);
   return { inline_keyboard: rows };
 }
 
@@ -228,7 +229,7 @@ async function statsText(env, d) {
   const today = new Date().toISOString().slice(0, 10);
   const views = [];
   for (const s of d.skills) views.push([s.name, await g('v:' + s.slug)]);
-  for (const k of d.kits) views.push([k.name, await g('v:' + k.slug)]);
+  for (const k of d.kits) views.push(['🎒 ' + k.name, await g('v:' + k.slug)]);
   views.sort((a, b) => b[1] - a[1]);
   const top = views.filter((x) => x[1] > 0).slice(0, 10).map(([n, v], i) => `${ar(i + 1)}. ${esc(n)} · ${ar(v)}`).join('\n') || 'لسه ما فيه';
   return (
