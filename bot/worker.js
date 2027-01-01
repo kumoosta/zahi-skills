@@ -297,7 +297,7 @@ async function onMessage(env, msg) {
 
   // اقتراح لحقيبة: رد على رسالة «💬 اقتراحك لـ…»
   if (msg.reply_to_message && (msg.reply_to_message.text || '').startsWith(SUG_MARK)) {
-    const slug = ((msg.reply_to_message.text || '').match(/\(([a-z-]+-kit)\)/) || [])[1];
+    const slug = ((msg.reply_to_message.text || '').match(/\(([a-z][a-z-]+)\)\s*\n/) || [])[1];   // any kit, زاهي فيلم included
     const k = d.kits.find((x) => x.slug === slug);
     if (!k) return send(env, chat, { text: 'ما عرفت أي حقيبة تقصد، اختر الحقيبة من القائمة واضغط «اقتراح» 🙏', reply_markup: mainMenu(env) });
     if (!text || text.length < 5) return send(env, chat, { text: 'اكتب اقتراحك بجملة أو جملتين 🙏' });
