@@ -287,7 +287,7 @@ def build(cfg_path, work):
         plt.close(fig)
     # graticule
     view_deg = ow * 360
-    gstep = next(g for g in (1, 2, 5, 10, 15, 30) if view_deg / g <= 9)
+    gstep = next(g for g in (1, 2, 5, 10, 15, 30, 45) if view_deg / g <= 9 or g == 45)
     grid = []
     lon_a, lon_b = X0 * 360 - 180, (X0 + ext_w) * 360 - 180
     lat_a, lat_b = float(unmerc_lat(np.array(Y0 + ext_h))), float(unmerc_lat(np.array(Y0)))
