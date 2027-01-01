@@ -64,6 +64,8 @@ function findMatch(text, d) {
     for (const k of d.kits) if (t.includes(norm(k.name).replace('حقيبه ', ''))) return { kit: k };
     return { kits: true };
   }
+  for (const c of d.courses || []) if (c.kw && c.kw.some((w) => t.includes(norm(w)))) return { course: c };
+  if (/دور(ه|ات)|كورس/.test(t) && (d.courses || []).length) return { courses: true };
   for (const k of d.kits) if (k.kw && k.kw.some((w) => t.includes(norm(w)))) return { kit: k };
   for (const s of d.skills) {
     const keys = [...s.kw, s.name, s.slug].map(norm);
@@ -82,7 +84,7 @@ function mainMenu(env) {
   const rows = [
     [{ text: '🎨 حقيبة المصمم', callback_data: 'kit:designer-kit' }, { text: '📈 حقيبة المسوّق', callback_data: 'kit:marketing-kit' }],
     [{ text: '💻 حقيبة المبرمج', callback_data: 'kit:developer-kit' }, { text: '🎬 زاهي فيلم', callback_data: 'kit:zahi-film' }],
-    [{ text: '📚 كل المهارات', callback_data: 'cats' }],
+    [{ text: '📚 كل المهارات', callback_data: 'cats' }, { text: '🎓 دورات زاهي', callback_data: 'courses' }],
     [{ text: '🛠️ كيف أثبّت؟', callback_data: 'how' }, { text: '💡 اطلب مهارة', callback_data: 'req' }],
   ];
   const social = [{ text: '𝕏 إكس', url: 'https://x.com/zahiskills' }, { text: '🎵 تيك توك', url: 'https://www.tiktok.com/@zahiskills' }];
@@ -123,6 +125,28 @@ function productCard(k, d, env) {   // a product with its own repo (e.g. زاه�
     [{ text: '↩️ القائمة', callback_data: 'menu' }],
   ];
   return withChannel(env, { text, reply_markup: { inline_keyboard: kb } });
+}
+
+// دورات زاهي على Gumroad: الدرس الأول مجاني، والرابط يفتح صفحة الدورة
+function courseCard(c, env) {
+  const text =
+    `${c.emoji || '🎓'} <b>${esc(c.name)}</b>\n` +
+    (c.tag ? `${esc(c.tag)}\n` : '') +
+    ((c.items || []).length ? `\n${c.items.map((x) => `• ${esc(x)}`).join('\n')}\n` : '') +
+    (c.free ? `\n🎁 ${esc(c.free)}` : '');
+  const kb = [
+    [{ text: c.cta || '🎁 شوف الدرس الأول مجانًا', url: c.url }],
+    [{ text: '↩️ الدورات', callback_data: 'courses' }, { text: '🏠 القائمة', callback_data: 'menu' }],
+  ];
+  return withChannel(env, { text, reply_markup: { inline_keyboard: kb } });
+}
+
+function coursesMenu(d) {
+  const cs = d.courses || [];
+  if (!cs.length) return { text: 'الدورات جاية قريب 🎓', reply_markup: { inline_keyboard: [[{ text: '↩️ القائمة', callback_data: 'menu' }]] } };
+  const kb = cs.map((c) => [{ text: `${c.emoji || '🎓'} ${c.name}`, callback_data: `c:${c.slug}` }]);
+  kb.push([{ text: '↩️ القائمة', callback_data: 'menu' }]);
+  return { text: '🎓 <b>دورات زاهي</b>\nدروس قصيرة بالعربي، والدرس الأول من كل دورة مجاني.\nاختر الدورة:', reply_markup: { inline_keyboard: kb } };
 }
 
 function kitCard(k, d, env) {
@@ -230,6 +254,7 @@ async function statsText(env, d) {
   const views = [];
   for (const s of d.skills) views.push([s.name, await g('v:' + s.slug)]);
   for (const k of d.kits) views.push(['🎒 ' + k.name, await g('v:' + k.slug)]);
+  for (const c of d.courses || []) views.push(['🎓 ' + c.name, await g('v:' + c.slug)]);
   views.sort((a, b) => b[1] - a[1]);
   const top = views.filter((x) => x[1] > 0).slice(0, 10).map(([n, v], i) => `${ar(i + 1)}. ${esc(n)} · ${ar(v)}`).join('\n') || 'لسه ما فيه';
   return (
@@ -315,6 +340,8 @@ async function onMessage(env, msg) {
       if (k) { track(env, 'v:' + k.slug); return send(env, chat, kitCard(k, d, env)); }
       const s = d.skills.find((x) => x.slug === p);
       if (s) { track(env, 'v:' + s.slug); return send(env, chat, skillCard(s, d, env)); }
+      const c = (d.courses || []).find((x) => x.slug === p);
+      if (c) { track(env, 'v:' + c.slug); return send(env, chat, courseCard(c, env)); }
     }
     return send(env, chat, { text: WELCOME, reply_markup: mainMenu(env) });
   }
@@ -353,12 +380,15 @@ async function onMessage(env, msg) {
   }
   if (text === '/myid') return send(env, chat, { text: `رقمك: <code>${chat}</code>` });
   if (text === '/skills') return send(env, chat, catsMenu(d));
+  if (text === '/courses') return send(env, chat, coursesMenu(d));
   if (text === '/kits') return send(env, chat, { text: 'اختر الحقيبة 👇', reply_markup: mainMenu(env) });
   if (text === '/request') return askRequest(env, chat);
   if (text === '/help') return send(env, chat, { text: HOW, reply_markup: mainMenu(env) });
 
   const m = findMatch(text, d);
   if (m && m.skill) { track(env, 'v:' + m.skill.slug); return send(env, chat, skillCard(m.skill, d, env)); }
+  if (m && m.course) { track(env, 'v:' + m.course.slug); return send(env, chat, courseCard(m.course, env)); }
+  if (m && m.courses) return send(env, chat, coursesMenu(d));
   if (m && m.kit) { track(env, 'v:' + m.kit.slug); return send(env, chat, kitCard(m.kit, d, env)); }
   if (m && m.kits) return send(env, chat, { text: 'عندنا ٣ حقائب، اختر وحدة 👇', reply_markup: mainMenu(env) });
   track(env, 'misses');
@@ -408,6 +438,8 @@ async function onCallback(env, q) {
   else if (k === 's') { const s = d.skills.find((x) => x.slug === v); if (s) { m = skillCard(s, d, env); track(env, 'v:' + v); } }
   else if (k === 'kit') { const x = d.kits.find((y) => y.slug === v); if (x) { m = kitCard(x, d, env); track(env, 'v:' + v); } }
   else if (k === 'how') m = { text: HOW, reply_markup: mainMenu(env) };
+  else if (k === 'courses') m = coursesMenu(d);
+  else if (k === 'c') { const c = (d.courses || []).find((y) => y.slug === v); if (c) { m = courseCard(c, env); track(env, 'v:' + v); } }
   await tg(env, 'answerCallbackQuery', { callback_query_id: q.id });
   if (k === 'rep') return isAdmin(env, chat) && /^\d+$/.test(v || '') ? askReply(env, chat, v) : null;
   if (k === 'sug') { const x = d.kits.find((y) => y.slug === v); return x ? askSuggest(env, chat, x) : null; }
@@ -457,6 +489,7 @@ export default {
           { command: 'start', description: 'القائمة الرئيسية' },
           { command: 'skills', description: 'كل المهارات' },
           { command: 'kits', description: 'الحقائب' },
+          { command: 'courses', description: 'دورات زاهي' },
           { command: 'request', description: 'اطلب مهارة' },
           { command: 'help', description: 'طريقة التثبيت' },
         ],
@@ -482,4 +515,4 @@ export default {
   },
 };
 
-export { norm, findMatch };
+export { norm, findMatch, courseCard, coursesMenu };
