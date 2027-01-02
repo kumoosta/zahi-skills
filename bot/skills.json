@@ -2,12 +2,31 @@
  "repo": "https://github.com/kumoosta/zahi-skills",
  "skills": [
   {
+   "slug": "travel-map",
+   "name": "خريطة الرحلة",
+   "desc": "فيديو موشن لرحلة على خريطة تضاريس حقيقية: الطيارة تقلع من مدينة، والكاميرا تلحقها، والخط يترسم وراها، والمسافة تعدّ لين تهبط. أكثر من محطة، وطيارة أو سيارة أو سفينة، وبمقاس تيك توك وإنستقرام ويوتيوب",
+   "cat": "video",
+   "kw": [
+    "خريطة",
+    "مسار",
+    "رحلة",
+    "رحلات",
+    "طيارة",
+    "travel"
+   ],
+   "url": "https://github.com/kumoosta/zahi-skills/releases/download/travel-map-v1.0/travel-map.zip"
+  },
+  {
    "slug": "arabic-ui",
    "name": "مصمم الواجهات العربية",
    "desc": "تعطيه جملة وحدة عن مشروعك، ويطلّع نظام تصميم كامل: ألوان مفحوص وضوحها، وخطوط عربية تناسب مجالك، وصفحة جاهزة على الجوال. وإذا عندك موقع، يفحصه سطر سطر ويكشف مشاكل الاتجاه من اليمين لليسار (RTL)، مع الحل ومكان كل مشكلة بالملف ورقم السطر",
    "cat": "design",
    "kw": [
-    "واجهة"
+    "واجهة",
+    "واجهات",
+    "rtl",
+    "خطوط",
+    "ui"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/arabic-ui-v1.0/arabic-ui.zip"
   },
@@ -17,7 +36,9 @@
    "desc": "تعطيه صفحة أو موقع مسوّى بالذكاء الاصطناعي، ويكشف العلامات اللي تفضحه: تدرّج بنفسجي، وإيموجي بدل الأيقونات، وكلام تسويقي مبالغ. بعدها يعيد تصميمها خطوة خطوة بخط عربي واضح ولون واحد، ويطلّع صورة قبل وبعد",
    "cat": "design",
    "kw": [
-    "لمسة"
+    "لمسة",
+    "ريديزاين",
+    "redesign"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/designer-touch-v1.0/designer-touch.zip"
   },
@@ -27,7 +48,12 @@
    "desc": "توصف له فكرتك بجملة، ويرسمها مخطط بخط عربي واضح ومن اليمين لليسار: شجرة أفكار، أو مسار، أو خط زمني، أو طبقات نظام. ويطلّعه صورة بمقاس الجوال أو العرض",
    "cat": "design",
    "kw": [
-    "ارسم"
+    "ارسم",
+    "رسم",
+    "خط زمني",
+    "فلوتشارت",
+    "مخطط خطوات",
+    "timeline"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/draw-idea-v1.0/draw-idea.zip"
   },
@@ -37,9 +63,26 @@
    "desc": "تعطيه صفحة منتجك أو إعلانك، ويفحصها ويعطيك درجة من ١٠٠ مع أول ما تصلّح. يحسب لك العروض قبل ما تنزّلها (خصم ولا باقة؟)، ويكتب الصفحة من جديد بلهجتك بدون ما يخترع معلومات",
    "cat": "marketing",
    "kw": [
-    "مسوق"
+    "مسوق",
+    "وصف منتج",
+    "صفحة هبوط",
+    "مبيعات",
+    "تسويق"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/marketer-kit-v1.0/marketer-kit.zip"
+  },
+  {
+   "slug": "review-replies",
+   "name": "راد التقييمات",
+   "desc": "يكتب ردود على تقييمات قوقل ماب بلهجتك، ويطلّع لك وش يشتكي منه زباينك",
+   "cat": "marketing",
+   "kw": [
+    "تقييمات",
+    "تقييم",
+    "التقييمات",
+    "قوقل ماب"
+   ],
+   "url": "https://github.com/kumoosta/zahi-skills/releases/download/review-replies-v1.1/review-replies.zip"
   },
   {
    "slug": "arabic-seo",
@@ -47,7 +90,11 @@
    "desc": "يفحص صفحة موقعك ويعطيك درجة من ١٠٠ وتقرير بالحلول، ويطلّع صيغ الكلمة اللي يبحث فيها الناس بالعربي، ويكتب لك البيانات المنظمة (Schema)",
    "cat": "marketing",
    "kw": [
-    "سيو"
+    "سيو",
+    "seo",
+    "قوقل",
+    "جوجل",
+    "كلمات مفتاحية"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/arabic-seo-v1.0/arabic-seo.zip"
   },
@@ -57,7 +104,10 @@
    "desc": "تعطيه نصك العربي (بوست، إعلان، مقال، إيميل)، ويعلّم على العبارات اللي تفضح إن الذكاء الاصطناعي كتبه، مثل «في عالمنا المتسارع» و«ليس مجرد… بل». بعدها يعيد كتابته بلهجتك بدون ما يغيّر المعنى، ويطلّع تقرير بالصورة ومقارنة قبل وبعد",
    "cat": "marketing",
    "kw": [
-    "كاشف"
+    "كاشف",
+    "كلام آلي",
+    "أنسنة",
+    "humanize"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/ai-tells-v1.0/ai-tells.zip"
   },
@@ -67,19 +117,11 @@
    "desc": "يحلل بوستاتك ويطلّع ملف بأسلوبك، عشان كل اللي يكتبه Claude يطلع بصوتك أنت",
    "cat": "marketing",
    "kw": [
-    "صوت"
+    "صوت",
+    "براند",
+    "نبرة"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/brand-voice-v1.0/brand-voice.zip"
-  },
-  {
-   "slug": "review-replies",
-   "name": "راد التقييمات",
-   "desc": "يكتب ردود على تقييمات قوقل ماب بلهجتك، ويطلّع لك وش يشتكي منه زباينك",
-   "cat": "marketing",
-   "kw": [
-    "تقييمات"
-   ],
-   "url": "https://github.com/kumoosta/zahi-skills/releases/download/review-replies-v1.1/review-replies.zip"
   },
   {
    "slug": "season-campaign",
@@ -88,9 +130,27 @@
    "cat": "marketing",
    "kw": [
     "حملة",
-    "رمضان"
+    "رمضان",
+    "العيد",
+    "موسم",
+    "اليوم الوطني",
+    "يوم التأسيس",
+    "الجمعة البيضاء"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/season-campaign-v1.0/season-campaign.zip"
+  },
+  {
+   "slug": "ad-variants",
+   "name": "مضاعف الإعلان",
+   "desc": "تعطيه إعلان منتج واحد، ويطلّع منه ١٢ نسخة فيديو جاهزة لاختبار A/B: ٣ هوكات مختلفة لأول ٣ ثواني، ونسخة بثيم ثاني، وكل وحدة بثلاث مقاسات يُعاد ترتيبها مو بس قص. ومعها لوحة مقارنة، وجدول CSV، وخطة اختبار خطوة بخطوة",
+   "cat": "marketing",
+   "kw": [
+    "نسخ",
+    "نسخ إعلان",
+    "ab test",
+    "هوكات"
+   ],
+   "url": "https://github.com/kumoosta/zahi-skills/releases/download/ad-variants-v1.0/ad-variants.zip"
   },
   {
    "slug": "reels-director",
@@ -99,7 +159,12 @@
    "cat": "marketing",
    "kw": [
     "ريلز",
-    "سكربت"
+    "سكربت",
+    "ريل",
+    "سيناريو",
+    "هوك",
+    "سكريبت",
+    "reels"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/reels-director-v2.0/reels-director.zip"
   },
@@ -109,19 +174,12 @@
    "desc": "تعطيه موضوع أو فكرة، ويطلّع كاروسيل صور متتالية جاهز للنشر: هوك، وفكرة لكل شريحة، وختام. صور إنستقرام وتيك توك وPDF للينكدإن، بخط عربي واضح",
    "cat": "marketing",
    "kw": [
-    "كاروسيل"
+    "كاروسيل",
+    "كروسيل",
+    "سلايدات",
+    "carousel"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/carousel-v1.0/carousel.zip"
-  },
-  {
-   "slug": "ad-variants",
-   "name": "مضاعف الإعلان",
-   "desc": "تعطيه إعلان منتج واحد، ويطلّع منه ١٢ نسخة فيديو جاهزة لاختبار A/B: ٣ هوكات مختلفة لأول ٣ ثواني، ونسخة بثيم ثاني، وكل وحدة بثلاث مقاسات يُعاد ترتيبها مو بس قص. ومعها لوحة مقارنة، وجدول CSV، وخطة اختبار خطوة بخطوة",
-   "cat": "marketing",
-   "kw": [
-    "نسخ"
-   ],
-   "url": "https://github.com/kumoosta/zahi-skills/releases/download/ad-variants-v1.0/ad-variants.zip"
   },
   {
    "slug": "product-spotlight",
@@ -130,7 +188,9 @@
    "cat": "marketing",
    "kw": [
     "إعلان",
-    "اعلان"
+    "اعلان",
+    "إعلانات",
+    "صورة منتج"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/product-spotlight-v1.0/product-spotlight.zip"
   },
@@ -142,7 +202,10 @@
    "kw": [
     "برومبت",
     "برومت",
-    "prompt"
+    "prompt",
+    "بروموت",
+    "برومبتات",
+    "برمبت"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/prompt-writer-v1.0/prompt-writer.zip"
   },
@@ -155,7 +218,11 @@
     "كاتب المحتوى",
     "محتوى",
     "تدقيق",
-    "صياغة"
+    "صياغة",
+    "كابشن",
+    "مقال",
+    "بوست",
+    "إيميل"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/content-writer-v1.0/content-writer.zip"
   },
@@ -165,7 +232,10 @@
    "desc": "لأصحاب الـ vibe coding: يحوّل فكرتك لوثيقة متطلبات، أو يحلل مشروعك أو موقعك ويكشف الأعطال الصامتة بالملف ورقم السطر",
    "cat": "dev",
    "kw": [
-    "تحليل"
+    "تحليل",
+    "متطلبات",
+    "prd",
+    "تحليل النظام"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/system-analyst-v1.2/system-analyst.zip"
   },
@@ -175,7 +245,12 @@
    "desc": "يصمم قاعدة بياناتك من الفكرة (ERD + كود Laravel أو Supabase أو Prisma)، أو يفحص قاعدتك ويكشف الحذف المتسلسل والجداول اللي تكبر للأبد",
    "cat": "dev",
    "kw": [
-    "جداول"
+    "جداول",
+    "قاعدة بيانات",
+    "داتابيس",
+    "database",
+    "sql",
+    "supabase"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/db-designer-v1.2/db-designer.zip"
   },
@@ -186,7 +261,12 @@
    "cat": "dev",
    "kw": [
     "أمان",
-    "امان"
+    "امان",
+    "ثغرات",
+    "ثغرة",
+    "اختراق",
+    "حماية",
+    "security"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/security-check-v1.0/security-check.zip"
   },
@@ -197,19 +277,11 @@
    "cat": "dev",
    "kw": [
     "claude.md",
-    "ذاكرة"
+    "ذاكرة",
+    "claude md",
+    "agents.md"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/project-memory-v1.0/project-memory.zip"
-  },
-  {
-   "slug": "travel-map",
-   "name": "خريطة الرحلة",
-   "desc": "فيديو موشن لرحلة على خريطة تضاريس حقيقية: الطيارة تقلع من مدينة، والكاميرا تلحقها، والخط يترسم وراها، والمسافة تعدّ لين تهبط. أكثر من محطة، وطيارة أو سيارة أو سفينة، وبمقاس تيك توك وإنستقرام ويوتيوب",
-   "cat": "video",
-   "kw": [
-    "خريطة"
-   ],
-   "url": "https://github.com/kumoosta/zahi-skills/releases/download/travel-map-v1.0/travel-map.zip"
   },
   {
    "slug": "site-tour",
@@ -217,7 +289,9 @@
    "desc": "فيديو موشن يعرض موقعك داخل جوال أو متصفح: الكاميرا تنزل في الصفحة وتقرّب على أهم الأقسام، وكل قسم يتلوّن ومعه تعليق، والماوس يضغط على الأزرار، وفي الآخر رابط موقعك. من لقطة شاشة وحدة",
    "cat": "video",
    "kw": [
-    "جولة"
+    "جولة",
+    "عرض موقع",
+    "فيديو موقع"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/site-tour-v1.0/site-tour.zip"
   },
@@ -227,7 +301,11 @@
    "desc": "فيديو موشن يشرح هجمة أو هدف أو خطة كرة قدم على ملعب من فوق: الكاميرا تلحق الكورة، وكل تمريرة وجري وتسديدة ترسم سهمها، ومع الهدف يطلع «هدف!». أمثلة: هجمة مرتدة، ومقصية رونالدو",
    "cat": "video",
    "kw": [
-    "تكتيك"
+    "تكتيك",
+    "كورة",
+    "كرة",
+    "ملعب",
+    "هجمة"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/tactics-board-v1.0/tactics-board.zip"
   },
@@ -237,7 +315,10 @@
    "desc": "تعطيه مخطط أو وصف مكتوب لشقة أو فيلا أو مكتب، ويطلّع فيديو مجسم 3D: يبدأ بلقطة من فوق كأن العقار منفّذ بالسور والنخل والشارع، بعدين يطير السقف والكاميرا تمشي غرفة غرفة، وكل غرفة يطلع اسمها ومساحتها. ويحط الأبواب والشبابيك والأثاث تلقائيًا",
    "cat": "video",
    "kw": [
-    "مخطط"
+    "مخطط",
+    "عقار",
+    "شقة",
+    "فيلا"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/floor-plan-v1.0/floor-plan.zip"
   },
@@ -247,7 +328,9 @@
    "desc": "تعطيه كتاب PDF أو Word، ويحوّله لمهارة Claude تشتغل بأفكاره: الأطر والقواعد والخطوات، وClaude يطبقها على شغلك. ويتعامل مع الحروف العربية المفككة والصفحات المصورة",
    "cat": "other",
    "kw": [
-    "كتاب"
+    "كتاب",
+    "كتب",
+    "pdf"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/book-skill-v1.0/book-skill.zip"
   },
@@ -258,7 +341,11 @@
    "cat": "other",
    "kw": [
     "رسالة",
-    "مراجع"
+    "مراجع",
+    "ماجستير",
+    "دكتوراه",
+    "بحث علمي",
+    "apa"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/thesis-helper-v1.0/thesis-helper.zip"
   },
@@ -268,7 +355,9 @@
    "desc": "يخلّي Claude يرد عليك باختصار: الجواب أول، بدون مقدمات ولا تلخيص، وما يضيع أي معلومة. فيه ثلاث مستويات، وما يختصر في الأشياء الخطيرة",
    "cat": "other",
    "kw": [
-    "اختصر"
+    "اختصر",
+    "اختصار",
+    "باختصار"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/min-alakhir-v1.0/min-alakhir.zip"
   }
