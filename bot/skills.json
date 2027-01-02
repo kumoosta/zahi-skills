@@ -140,7 +140,9 @@
    "desc": "تكتب له فكرتك بالعامية، ويكتب البرومبت المناسب للأداة اللي تستخدمها: صور، أو فيديو، أو مواقع، أو ChatGPT. ويعطيه درجة من ١٠٠ قبل وبعد، ويراعي النص العربي داخل الصور واتجاه المواقع من اليمين",
    "cat": "marketing",
    "kw": [
-    "برومبت"
+    "برومبت",
+    "برومت",
+    "prompt"
    ],
    "url": "https://github.com/kumoosta/zahi-skills/releases/download/prompt-writer-v1.0/prompt-writer.zip"
   },
